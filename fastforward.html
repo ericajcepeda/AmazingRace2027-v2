@@ -26,7 +26,7 @@
   <div class="stripe"></div>
   <p class="story">ECHO's overnight glitch didn't stop at the Bat Lab. It took down the control tower too, and R.B. is grounded. Your partner is rebuilding the flight plan in the lab. You're the only one in the tower: clear <b>Baggage Scan</b>, repair the <b>Departure Board</b> and rebuild the <b>Control Tower</b> so R.B. can take off.</p>
   <div class="pass"><div><small>Passenger</small><b>Team <span class="tn"></span></b><small style="margin-top:8px">Route</small>BAT LAB ✈ ? ? ?</div><div class="stub"><small>Gate</small><b>???</b></div></div>
-  <p>🎧 Headphones on. 🤫 No talking to your partner.</p>
+  <p>🤫 No talking to your partner.</p>
   <button id="startBtn">Check in ✦</button>
 </section>
 
@@ -91,7 +91,7 @@ button.onclick = function () {
 <div id="hub" hidden><div class="hub-card">
   <div class="row" style="justify-content:space-between"><h3 style="margin:0">⚙ Facilitator Hub</h3><button class="ghost small" id="hubClose">Close</button></div>
   <form id="hubLogin" autocomplete="off" class="row"><input type="password" id="hubCode" placeholder="Hub code"><button>Unlock</button></form>
-  <div id="hubPanel" class="hub-grid" hidden><button id="hubSkip">⏭ Skip current step</button><button class="ghost" id="hubReset">♻ Reset this team</button></div>
+  <div id="hubPanel" class="hub-grid" hidden><button id="hubSkip">⏭ Skip current step</button><button id="hubNext">🔁 Next team (keeps the board)</button><button class="ghost" id="hubReset">♻ Reset this team</button></div>
 </div></div>
 <script src="js/util.js"></script>
 <script src="js/config.js"></script>

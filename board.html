@@ -5,19 +5,33 @@
 <title>Mission Control · Departures</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/airport.css">
 <style>
-main{max-width:1200px}.flapboard{font-size:clamp(13px,1.9vw,24px)}
-.flaprow{grid-template-columns:1fr 1.5fr 1.5fr 1.3fr}
-.done span:last-child{color:#7ef0d0}
+body{background:#0b0d10}
+main{max-width:1300px}
+.sign{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#ffcc00;color:#111;padding:10px 18px;border-radius:10px 10px 0 0;font-family:var(--mono)}
+.sign h1{margin:0;font-size:clamp(22px,3.4vw,44px);letter-spacing:.18em;color:#111;background:none;-webkit-text-fill-color:#111}
+.sign #clock{font-size:clamp(18px,2.6vw,34px);font-weight:700}
+.fids{background:#111316;border:6px solid #23272d;border-top:0;border-radius:0 0 10px 10px;padding:10px 14px;overflow-x:auto;font-family:var(--mono);font-size:clamp(10px,1.35vw,19px);box-shadow:0 18px 40px #0008}
+.frow{display:grid;grid-template-columns:repeat(5,max-content);justify-content:space-between;column-gap:1.2em;padding:3px 0;border-bottom:1px solid #23272d}
+.frow.head{color:#ffcc00;letter-spacing:.14em;text-transform:uppercase;font-size:.8em;border-bottom:2px solid #ffcc00}
+.frow span{display:flex;gap:2px}
+.frow i{font-style:normal;font-weight:700;width:1.05em;height:1.6em;display:flex;align-items:center;justify-content:center;color:#f4f1e6;background:linear-gradient(#24272c 49%,#000 50%,#1b1e22 52%);border-radius:2px}
+.frow.head span i{display:none}
+.frow span:first-child i,.frow span:nth-child(2) i{color:#ffcc00}
+.st-flight i{color:#7ec8ff!important}.st-hold i{color:#ffa94d!important}.st-landed i{color:#6ee7a0!important}.st-board i{color:#ffcc00!important}
+.frow i.flip{animation:flip .5s ease}
+.empty{color:#8b929c;padding:18px 4px;text-transform:uppercase;letter-spacing:.14em}
+.foot{color:#8b929c;font-family:var(--mono)}
 </style>
 </head>
 <body>
 <main>
-  <h1>🛫 Departures · Mission Control</h1>
-  <p><span id="clock"></span> · <span id="count"></span> <span id="conn" class="msg no"></span></p>
-  <div class="flapboard">
-    <div class="flaprow head"><span>Flight</span><span>🚫 Roadblock</span><span>⏩ Fast Forward</span><span>Status</span></div>
+  <div class="sign"><h1>✈ DEPARTURES</h1><span id="clock"></span></div>
+  <div class="fids">
+    <div class="frow head" id="head"></div>
     <div id="rows"></div>
+    <div class="empty" id="empty">Waiting for the first flight to check in…</div>
   </div>
+  <p class="foot">Mission Control · <span id="count"></span> <span id="conn" class="msg no"></span></p>
   <p style="margin-top:20px"><button class="ghost small" id="clear">Facilitator: clear the board</button></p>
 </main>
 <script src="js/util.js"></script><script src="js/config.js"></script><script src="js/sync.js"></script>
@@ -26,22 +40,39 @@ main{max-width:1200px}.flapboard{font-size:clamp(13px,1.9vw,24px)}
   var $ = function (s) { return document.querySelector(s); }, prev = {};
   var RB = ["Gate", "Lvl 1 · AI", "Lvl 2 · Data", "Lvl 3 · Web", "Lvl 4 · Python", "Lvl 5 · Game", "Flight plan"];
   var FF = ["Check-in", "Baggage", "Baggage card", "Departures", "Security card", "Tower", "Gate card", "Cleared ✓"];
+  var W = [5, 5, 14, 13, 8], HEAD = ["Time", "Flight", "Roadblock", "Fast Forward", "Remarks"];
+  function tiles(el, text, width) {
+    text = String(text).toUpperCase();
+    while (el.children.length < width) el.appendChild(document.createElement("i"));
+    for (var i = 0; i < width; i++) {
+      var t = el.children[i], c = text.charAt(i) || " ";
+      if (t.textContent !== c) { t.textContent = c; t.classList.remove("flip"); void t.offsetWidth; t.classList.add("flip"); }
+    }
+  }
+  function row() { var el = document.createElement("div"); el.className = "frow"; for (var i = 0; i < 5; i++) el.appendChild(document.createElement("span")); return el; }
+  /* header cells are padded to the same tile widths so the columns line up */
+  HEAD.forEach(function (h, i) {
+    var s = document.createElement("span"); s.style.width = "calc(" + W[i] + " * 1.31em + " + (W[i] - 1) * 2 + "px)"; s.textContent = h; $("#head").appendChild(s);
+  });
+  function two(n) { return n < 10 ? "0" + n : "" + n; }
   function cells(n, t) {
+    var d = t.start ? new Date(t.start) : null;
     var rb = t.rb ? (t.rb.done ? "Complete ✓" : RB[t.rb.level] || "Gate") : "—";
     var ff = t.ff ? FF[t.ff.step] : "—";
-    var status = t.rb && t.rb.done ? "Landed" : t.ff && t.ff.done ? "Awaiting partner" : (t.rb && t.rb.level > 1) || (t.ff && t.ff.step > 1) ? "In flight" : "Boarding";
-    return ["RB " + (n < 10 ? "0" + n : n), rb, ff, status];
+    var status = t.rb && t.rb.done ? "Landed" : t.ff && t.ff.done ? "Holding" : (t.rb && t.rb.level > 1) || (t.ff && t.ff.step > 1) ? "Departed" : "Boarding";
+    return [d ? two(d.getHours()) + ":" + two(d.getMinutes()) : "--:--", "RB " + two(n), rb, ff, status];
   }
+  var TONE = { Landed: "st-landed", Holding: "st-hold", Departed: "st-flight", Boarding: "st-board" };
   function draw(data) {
-    var keys = Object.keys(data).sort(function (a, b) { return a - b; });
+    var keys = Object.keys(data).sort(function (a, b) { return (data[a].start || 0) - (data[b].start || 0) || a - b; });
     $("#count").textContent = keys.length + " team" + (keys.length === 1 ? "" : "s") + " checked in";
-    Object.keys(prev).forEach(function (k) { if (!data[k]) { prev[k].el.remove(); delete prev[k]; } });
-    keys.forEach(function (k) {
-      var c = cells(+k, data[k]), p = prev[k];
-      if (!p) { p = prev[k] = { el: document.createElement("div"), v: [] }; p.el.innerHTML = "<span></span><span></span><span></span><span></span>"; }
-      p.el.className = "flaprow" + (data[k].rb && data[k].rb.done ? " done" : "");
-      c.forEach(function (v, i) { if (p.v[i] !== v) { var s = p.el.children[i]; s.textContent = v; s.classList.remove("flap"); void s.offsetWidth; s.classList.add("flap"); p.v[i] = v; } });
-      $("#rows").appendChild(p.el);
+    $("#empty").hidden = keys.length > 0;
+    Object.keys(prev).forEach(function (k) { if (!data[k]) { prev[k].remove(); delete prev[k]; } });
+    keys.forEach(function (k, at) {
+      var c = cells(+k, data[k]), el = prev[k] || (prev[k] = row());
+      if ($("#rows").children[at] !== el) $("#rows").insertBefore(el, $("#rows").children[at] || null);
+      el.children[4].className = TONE[c[4]];
+      c.forEach(function (v, i) { tiles(el.children[i], v, W[i]); });
     });
   }
   function poll() {

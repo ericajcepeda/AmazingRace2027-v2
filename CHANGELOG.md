@@ -2,6 +2,15 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.5.0] - 2026-12-24
+### Added
+- "Next team" button in the facilitator hub: readies a computer for a new pair without removing finished teams from the board.
+- Departure time for each team on the board.
+
+### Changed
+- Mission Control restyled as an airport flight board with split-flap tiles, ordered by departure time.
+- Removed the headphones instruction from Fast Forward.
+
 ## [2.4.0] - 2026-12-24
 ### Added
 - Live departure board connected to Firebase, so Partner A's path choice and both partners' progress sync.
