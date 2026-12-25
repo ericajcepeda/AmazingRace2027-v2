@@ -9,14 +9,13 @@ body{background:#0b0d10}
 main{max-width:1300px}
 .sign{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#ffcc00;color:#111;padding:10px 18px;border-radius:10px 10px 0 0;font-family:var(--mono)}
 .sign h1{margin:0;font-size:clamp(22px,3.4vw,44px);letter-spacing:.18em;color:#111;background:none;-webkit-text-fill-color:#111}
-.sign #clock{font-size:clamp(18px,2.6vw,34px);font-weight:700}
 .fids{background:#111316;border:6px solid #23272d;border-top:0;border-radius:0 0 10px 10px;padding:10px 14px;overflow-x:auto;font-family:var(--mono);font-size:clamp(10px,1.35vw,19px);box-shadow:0 18px 40px #0008}
-.frow{display:grid;grid-template-columns:repeat(5,max-content);justify-content:space-between;column-gap:1.2em;padding:3px 0;border-bottom:1px solid #23272d}
+.frow{display:grid;grid-template-columns:repeat(4,max-content);justify-content:space-between;column-gap:1.2em;padding:3px 0;border-bottom:1px solid #23272d}
 .frow.head{color:#ffcc00;letter-spacing:.14em;text-transform:uppercase;font-size:.8em;border-bottom:2px solid #ffcc00}
 .frow span{display:flex;gap:2px}
 .frow i{font-style:normal;font-weight:700;width:1.05em;height:1.6em;display:flex;align-items:center;justify-content:center;color:#f4f1e6;background:linear-gradient(#24272c 49%,#000 50%,#1b1e22 52%);border-radius:2px}
 .frow.head span i{display:none}
-.frow span:first-child i,.frow span:nth-child(2) i{color:#ffcc00}
+.frow span:first-child i{color:#ffcc00}
 .st-flight i{color:#7ec8ff!important}.st-hold i{color:#ffa94d!important}.st-landed i{color:#6ee7a0!important}.st-board i{color:#ffcc00!important}
 .frow i.flip{animation:flip .5s ease}
 .empty{color:#8b929c;padding:18px 4px;text-transform:uppercase;letter-spacing:.14em}
@@ -25,7 +24,7 @@ main{max-width:1300px}
 </head>
 <body>
 <main>
-  <div class="sign"><h1>✈ DEPARTURES</h1><span id="clock"></span></div>
+  <div class="sign"><h1>✈ DEPARTURES</h1></div>
   <div class="fids">
     <div class="frow head" id="head"></div>
     <div id="rows"></div>
@@ -40,7 +39,7 @@ main{max-width:1300px}
   var $ = function (s) { return document.querySelector(s); }, prev = {};
   var RB = ["Gate", "Lvl 1 · AI", "Lvl 2 · Data", "Lvl 3 · Web", "Lvl 4 · Python", "Lvl 5 · Game", "Flight plan"];
   var FF = ["Check-in", "Baggage", "Baggage card", "Departures", "Security card", "Tower", "Gate card", "Cleared ✓"];
-  var W = [5, 5, 14, 13, 8], HEAD = ["Time", "Flight", "Roadblock", "Fast Forward", "Remarks"];
+  var W = [5, 14, 13, 8], HEAD = ["Flight", "Roadblock", "Fast Forward", "Remarks"];
   function tiles(el, text, width) {
     text = String(text).toUpperCase();
     while (el.children.length < width) el.appendChild(document.createElement("i"));
@@ -49,18 +48,17 @@ main{max-width:1300px}
       if (t.textContent !== c) { t.textContent = c; t.classList.remove("flip"); void t.offsetWidth; t.classList.add("flip"); }
     }
   }
-  function row() { var el = document.createElement("div"); el.className = "frow"; for (var i = 0; i < 5; i++) el.appendChild(document.createElement("span")); return el; }
+  function row() { var el = document.createElement("div"); el.className = "frow"; for (var i = 0; i < 4; i++) el.appendChild(document.createElement("span")); return el; }
   /* header cells are padded to the same tile widths so the columns line up */
   HEAD.forEach(function (h, i) {
     var s = document.createElement("span"); s.style.width = "calc(" + W[i] + " * 1.31em + " + (W[i] - 1) * 2 + "px)"; s.textContent = h; $("#head").appendChild(s);
   });
   function two(n) { return n < 10 ? "0" + n : "" + n; }
   function cells(n, t) {
-    var d = t.start ? new Date(t.start) : null;
     var rb = t.rb ? (t.rb.done ? "Complete ✓" : RB[t.rb.level] || "Gate") : "—";
     var ff = t.ff ? FF[t.ff.step] : "—";
     var status = t.rb && t.rb.done ? "Landed" : t.ff && t.ff.done ? "Holding" : (t.rb && t.rb.level > 1) || (t.ff && t.ff.step > 1) ? "Departed" : "Boarding";
-    return [d ? two(d.getHours()) + ":" + two(d.getMinutes()) : "--:--", "RB " + two(n), rb, ff, status];
+    return ["RB " + two(n), rb, ff, status];
   }
   var TONE = { Landed: "st-landed", Holding: "st-hold", Departed: "st-flight", Boarding: "st-board" };
   function draw(data) {
@@ -71,7 +69,7 @@ main{max-width:1300px}
     keys.forEach(function (k, at) {
       var c = cells(+k, data[k]), el = prev[k] || (prev[k] = row());
       if ($("#rows").children[at] !== el) $("#rows").insertBefore(el, $("#rows").children[at] || null);
-      el.children[4].className = TONE[c[4]];
+      el.children[3].className = TONE[c[3]];
       c.forEach(function (v, i) { tiles(el.children[i], v, W[i]); });
     });
   }
@@ -79,7 +77,6 @@ main{max-width:1300px}
     RBSync.all().then(function (d) { $("#conn").textContent = ""; draw(d); }, function () { $("#conn").textContent = "Connection lost, retrying…"; })
       .then(function () { setTimeout(poll, 3000); });
   }
-  setInterval(function () { $("#clock").textContent = new Date().toLocaleTimeString(); }, 1000);
   $("#clear").onclick = function () {
     if (window.RBU.hn(prompt("Hub code") || "") !== window.RACE.hubHash) return;
     Object.keys(prev).forEach(function (k) { RBSync.reset(k); });

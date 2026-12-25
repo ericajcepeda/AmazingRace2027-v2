@@ -2,6 +2,10 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.5.1] - 2026-12-25
+### Changed
+- Removed the clock and the departure time column from the board. Teams are still listed in the order they started.
+
 ## [2.5.0] - 2026-12-24
 ### Added
 - "Next team" button in the facilitator hub: readies a computer for a new pair without removing finished teams from the board.
