@@ -69,7 +69,7 @@
     document.querySelectorAll(".pname").forEach(function (n) { n.textContent = who(); });
     var c = CARDS[S.step];
     if (c) { $("#gateTag").textContent = c[0]; $("#gateText").innerHTML = "Find the <b>" + c[0] + "</b> card in the room and type its code. Walk, don't talk!"; $("#gateText").insertBefore(document.createTextNode(who() + ": "), $("#gateText").firstChild); $("#cardIn").value = ""; $("#cardMsg").textContent = ""; }
-    if (S.step === 7) { stow(true); $("#boardLink").hidden = !RBSync.on; }
+    if (S.step === 7) { stow(true); }
     scrollTo(0, 0);
   }
   var SAY = {
