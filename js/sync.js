@@ -30,7 +30,9 @@
     },
     /* facilitator override: marks a team finished on the board, whatever its computers report */
     mark: function (n, on) { return req(on ? "PUT" : "DELETE", "/" + n + "/done", on ? true : undefined); },
-    photo: function (n, data) { return data ? req("PUT", "/" + n + "/photo", data) : req("DELETE", "/" + n + "/photo"); },
+    /* kind: "photo" (team photo) or "booth" (photo booth) */
+    photo: function (n, data, kind) { var p = "/" + n + "/" + (kind || "photo"); return data ? req("PUT", p, data) : req("DELETE", p); },
+    score: function (n, v) { return base ? req("PUT", "/" + n + "/flap", v) : Promise.resolve(); },
     /* live stream: Firebase sends everything once, then only what changes, so photos aren't downloaded over and over */
     watch: function (draw, status) {
       var all = {}, es = new EventSource(base + "/race2027/teams.json");

@@ -70,6 +70,7 @@
     var c = CARDS[S.step];
     if (c) { $("#gateTag").textContent = c[0]; $("#gateText").innerHTML = "Find the <b>" + c[0] + "</b> card in the room and type its code. Walk, don't talk!"; $("#gateText").insertBefore(document.createTextNode(who() + ": "), $("#gateText").firstChild); $("#cardIn").value = ""; $("#cardMsg").textContent = ""; }
     if (S.step === 7) { stow(true); }
+    if (S.step > 0) RBPhoto.stop(cam);
     scrollTo(0, 0);
   }
   var SAY = {
@@ -83,12 +84,35 @@
     if (SAY[n]) setTimeout(function () { pa(SAY[n].replace(/\{T\}/g, S.team).replace(/\{N\}/g, who())); }, 900);
     if (n === 7) { $("#plane").classList.add("go"); sfx("takeoff"); }
   }
-  $("#startBtn").onclick = function () { ctx(); S.name = $("#ffName").value.replace(/[<>]/g, "").trim().slice(0, 24); go(1); };
+  $("#startBtn").onclick = function () { ctx(); S.name = $("#ffName").value.replace(/[<>]/g, "").trim().slice(0, 24); RBPhoto.stop(cam); go(1); };
   $("#cardForm").onsubmit = function (e) {
     e.preventDefault(); ctx();
     if (window.RBU.hn($("#cardIn").value) === C.ffCardHashes[CARDS[S.step][1]]) go(S.step + 1);
     else { sfx("no"); $("#cardMsg").className = "msg no"; $("#cardMsg").textContent = "That card doesn't scan. Check which card you're reading."; }
   };
+
+  /* ---------- team photo (required before check-in; the facilitator hub can skip it) ---------- */
+  var cam = null, board = "", video = $("#tpCam"), shotBtn = $("#tpSnap"), tpMsg = $("#tpMsg");
+  function tp(cls, text) { tpMsg.className = "msg " + cls; tpMsg.textContent = text; }
+  function startCam() { RBPhoto.camera(video).then(function (s) { cam = s; if (S.step !== 0) RBPhoto.stop(s); }, function () { shotBtn.disabled = true; tp("no", "The camera isn't working. Click Allow if your browser asked, or call a facilitator."); }); }
+  if (S.step === 0) { if (S.photo) { $("#startBtn").disabled = false; tp("ok", "✓ Team photo already sent."); } startCam(); }
+  shotBtn.onclick = function () {
+    ctx(); if (!video.videoWidth) return tp("no", "The camera is still starting. Try again in a moment.");
+    shotBtn.disabled = true; tp("", "");
+    RBPhoto.countdown($("#tpCount"), 3).then(function () {
+      var framed = RBPhoto.teamFrame(RBPhoto.grab(video)); board = RBPhoto.forBoard(framed); sfx();
+      $("#tpImg").src = board; $("#tpImg").hidden = false; video.hidden = true; shotBtn.hidden = true; shotBtn.disabled = false; $("#tpRetake").hidden = false; $("#tpSend").hidden = false; $("#tpSend").disabled = false;
+    });
+  };
+  $("#tpRetake").onclick = function () { $("#tpImg").hidden = true; video.hidden = false; shotBtn.hidden = false; $("#tpRetake").hidden = $("#tpSend").hidden = true; tp("", ""); };
+  $("#tpSend").onclick = function () {
+    function sent() { S.photo = 1; save(); $("#tpSend").hidden = $("#tpRetake").hidden = true; $("#startBtn").disabled = false; sfx("win"); tp("ok", "✓ Sent! Now check in. No more talking!"); }
+    if (!RBSync.on) return sent();
+    $("#tpSend").disabled = true; tp("", "Sending…");
+    RBSync.photo(S.team, board).then(sent, function () { $("#tpSend").disabled = false; tp("no", "Couldn't send. Try again, or call a facilitator."); });
+  };
+  $("#thanksBtn").onclick = function () { $("#thanks").hidden = false; };
+  $("#thanksBack").onclick = function () { $("#thanks").hidden = true; };
 
   /* ---------- 1: baggage scan ---------- */
   var BAGS = [

@@ -387,6 +387,9 @@
     var sel = $("#teamSel");
     sel.innerHTML = '<option value="">Pick…</option>';
     for (var i = 1; i <= C.teamsTotal; i++) sel.innerHTML += '<option value="' + i + '">Team ' + i + "</option>";
+    $("#splash").addEventListener("click", function () { ctx(); sfx("win"); $("#splash").hidden = true; $("#boarded").hidden = false; document.body.classList.remove("splashing"); });
+    if (!S.started) document.body.classList.add("splashing");
+    if (S.started) { $("#splash").hidden = true; $("#boarded").hidden = false; }
     function gateBegin() { $("#beginBtn").disabled = !sel.value; }
     $("#teamSel").addEventListener("change", gateBegin);
     $("#beginBtn").addEventListener("click", function () {

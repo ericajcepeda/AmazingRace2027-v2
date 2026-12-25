@@ -12,7 +12,8 @@
       box = document.createElement("div"); box.id = "curioModal"; document.body.appendChild(box);
       function go(role) { close(); if (role === "rb") startRoadblock(); else location.href = "fastforward.html?team=" + team; }
       function confirmRole(role, note) {
-        show("<h3>Team " + team + ": you've got the " + NAMES[role] + "</h3><p>" + (note || "") + "</p><p><b>No talking to your partner from here on!</b></p><button id='pGo'>Let's go ✦</button>");
+        var photo = role === "ff" ? "📸 First, grab your partner for one team photo on your screen." : "📸 First, join your partner at their screen for one team photo.";
+        show("<h3>Team " + team + ": you've got the " + NAMES[role] + "</h3><p>" + (note || "") + "</p><p>" + photo + "</p><p><b>After the photo, no talking to your partner!</b></p><button id='pGo'>Let's go ✦</button>");
         on("pGo", function () { go(role); });
       }
       function who() {

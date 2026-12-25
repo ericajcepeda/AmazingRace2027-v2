@@ -46,31 +46,12 @@
 
   if (typeof module !== "undefined" && module.exports) { module.exports = { createSim: createSim, P: P, W: W, H: H, BX: BX }; return; }
 
-  /* ===================== browser part ===================== */
-  Race.register(5, function () {
-    var cv = document.getElementById("gameCanvas"), cx = cv.getContext("2d"); cx.imageSmoothingEnabled = false;
-    var target = Race.config.gameTarget;
-    var sim = createSim(Math.random, target);
+  /* the drawing is shared with the seatback screen's endless version */
+  function scene(cv, sim, endless) {
+    var cx = cv.getContext("2d"); cx.imageSmoothingEnabled = false;
+    var target = sim.target;
+    function label() { return endless ? String(sim.score) : sim.score + " / " + target; }
     var stars = []; for (var i = 0; i < 46; i++) stars.push({ x: Math.random() * W, y: Math.random() * (H - 140), s: Math.random() < .2 ? 3 : 2, p: Math.random() * 6 });
-    var inView = false;
-    new IntersectionObserver(function (e) { inView = e[0].isIntersecting; }, { threshold: .35 }).observe(cv);
-    var overAt = 0;
-    if (location.search.indexOf("dev=1") >= 0) window.__sim = sim; // test hook
-
-    function action() {
-      Race.ctx();
-      if (sim.state === "ready") { sim.state = "running"; sim.flap(); Race.sfx("flap"); }
-      else if (sim.state === "running") { sim.flap(); Race.sfx("flap"); }
-      else if (sim.state === "over" && performance.now() - overAt > 500) sim.reset();
-    }
-    cv.addEventListener("pointerdown", function (e) { e.preventDefault(); action(); });
-    addEventListener("keydown", function (e) {
-      if (!inView) return;
-      var tag = (document.activeElement && document.activeElement.tagName) || "";
-      if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
-      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") { e.preventDefault(); action(); }
-    });
-
     /* light mode flies by day; dark mode keeps the night cave */
     var day = false, DAY = { "#4a3a86": "#5b8c3a", "#5d4aa3": "#72a84a", "#3a2c6e": "#3f6b2a", "#7a66c8": "#8fc257", "#2a1b4a": "#c79a5b", "#8d6bd6": "#4b2e83", "#b69cff": "#6a46b0" };
     function px(x, y, w, h, c) { cx.fillStyle = (day && DAY[c]) || c; cx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
@@ -117,15 +98,44 @@
       bat(BX, sim.y, sim.vy < 0 || (sim.t % 20 < 10 && sim.state === "ready"), sim.inv > 0 && (sim.t % 8 < 4));
       // HUD
       cx.textAlign = "center"; cx.font = "bold 40px ui-monospace, Menlo, Consolas, monospace";
-      cx.fillStyle = "#000a"; cx.fillText(sim.score + " / " + target, W / 2 + 2, 62); cx.fillStyle = "#fff"; cx.fillText(sim.score + " / " + target, W / 2, 60);
+      cx.fillStyle = "#000a"; cx.fillText(label(), W / 2 + 2, 62); cx.fillStyle = "#fff"; cx.fillText(label(), W / 2, 60);
       cx.textAlign = "left"; cx.font = "22px sans-serif";
-      var hearts = ""; for (var h = 0; h < P.shields; h++) hearts += h < sim.shields ? "💜" : "🖤"; cx.fillText(hearts, 10, H - 10);
+      var hearts = ""; for (var h = 0; !endless && h < P.shields; h++) hearts += h < sim.shields ? "💜" : "🖤"; cx.fillText(hearts, 10, H - 10);
       cx.textAlign = "center";
-      if (sim.state === "ready") { cx.font = "bold 22px ui-monospace, monospace"; cx.fillStyle = day ? "#14246b" : "#fff"; cx.fillText("TAP / SPACE TO FLAP", W / 2, H / 2 + 70); cx.font = "15px ui-monospace, monospace"; cx.fillStyle = day ? "#14246b" : "#ffc2e6"; cx.fillText("fly through " + target + " gaps · 💜 = shields", W / 2, H / 2 + 98); }
+      if (sim.state === "ready") { cx.font = "bold 22px ui-monospace, monospace"; cx.fillStyle = day ? "#14246b" : "#fff"; cx.fillText("TAP / SPACE TO FLAP", W / 2, H / 2 + 70); cx.font = "15px ui-monospace, monospace"; cx.fillStyle = day ? "#14246b" : "#ffc2e6"; cx.fillText(endless ? "how far can you get?" : "fly through " + target + " gaps · 💜 = shields", W / 2, H / 2 + 98); }
       if (sim.state === "over") { px(30, H / 2 - 70, W - 60, 130, "#150d2bee"); cx.font = "bold 26px ui-monospace, monospace"; cx.fillStyle = "#ff8fd0"; cx.fillText("Oh no! Out of shields", W / 2, H / 2 - 28); cx.fillStyle = "#fff"; cx.font = "18px ui-monospace, monospace"; cx.fillText("You cleared " + sim.score + " gap" + (sim.score === 1 ? "" : "s"), W / 2, H / 2 + 4); cx.fillStyle = "#7ef0d0"; cx.fillText("tap to try again", W / 2, H / 2 + 38); }
       if (sim.state === "won") { px(24, H / 2 - 70, W - 48, 130, "#150d2bee"); cx.font = "bold 28px ui-monospace, monospace"; cx.fillStyle = "#7ef0d0"; cx.fillText("✨ Calibrated! ✨", W / 2, H / 2 - 18); cx.fillStyle = "#fff"; cx.font = "17px ui-monospace, monospace"; cx.fillText("R.B. knows the route.", W / 2, H / 2 + 20); }
     }
+    return draw;
+  }
+  window.RBFlap = { createSim: createSim, scene: scene, W: W, H: H };
+  if (!window.Race) return;
 
+  /* ===================== browser part ===================== */
+  Race.register(5, function () {
+    var cv = document.getElementById("gameCanvas");
+    var target = Race.config.gameTarget;
+    var sim = createSim(Math.random, target);
+    var inView = false;
+    new IntersectionObserver(function (e) { inView = e[0].isIntersecting; }, { threshold: .35 }).observe(cv);
+    var overAt = 0;
+    if (location.search.indexOf("dev=1") >= 0) window.__sim = sim; // test hook
+
+    function action() {
+      Race.ctx();
+      if (sim.state === "ready") { sim.state = "running"; sim.flap(); Race.sfx("flap"); }
+      else if (sim.state === "running") { sim.flap(); Race.sfx("flap"); }
+      else if (sim.state === "over" && performance.now() - overAt > 500) sim.reset();
+    }
+    cv.addEventListener("pointerdown", function (e) { e.preventDefault(); action(); });
+    addEventListener("keydown", function (e) {
+      if (!inView) return;
+      var tag = (document.activeElement && document.activeElement.tagName) || "";
+      if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") { e.preventDefault(); action(); }
+    });
+
+    var draw = scene(cv, sim, false);
     var last = performance.now(), acc = 0, STEP = 1000 / 60, solved = false;
     function frame(now) {
       var dt = Math.min(100, now - last); last = now; acc += dt;

@@ -1,5 +1,4 @@
-/* Seatback screen: something for the Fast Forward partner to do while waiting.
-   All games are original. A photo leaves this computer only if the student sends or saves it. */
+/* Seatback screen: something for the Fast Forward partner to do while waiting. All games are original. */
 (function () {
   var $ = function (s) { return document.querySelector(s); };
   var S = null; try { S = JSON.parse(localStorage.getItem("rb26_ff_state_v1")); } catch (e) {}
@@ -10,6 +9,14 @@
   if (!cleared) $("#done .tick").textContent = "✋";
   $("#back").textContent = cleared ? "My clearance" : "Back to the puzzle";
 
+  $("#helloName").textContent = (S && S.name) || "racer";
+  function theme() { $("#themeBtn").textContent = document.documentElement.classList.contains("light") ? "🌙 Dark mode" : "☀️ Light mode"; }
+  $("#themeBtn").onclick = function () { var on = document.documentElement.classList.toggle("light"); try { localStorage.setItem("rb26_theme", on ? "light" : "dark"); } catch (e) {} theme(); };
+  theme();
+  (function clock() { $("#clock").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); setTimeout(clock, 15000); })();
+  $("#thanksBtn").onclick = function () { $("#thanks").hidden = false; };
+  $("#thanksBack").onclick = function () { $("#thanks").hidden = true; };
+
   var stage = $("#stage"), stop = null;
   function score(t) { $("#score").textContent = t; }
   function button(text, fn) { var b = document.createElement("button"); b.type = "button"; b.className = "b"; b.textContent = text; b.onclick = fn; return b; }
@@ -17,12 +24,13 @@
   function emoji(x, ch, px, py, size, rot) { x.save(); x.translate(px, py); if (rot) x.rotate(rot); x.font = size + "px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText(ch, 0, 0); x.restore(); }
 
   /* shared canvas loop: a game gives reset(), step(dt, x), and down/move/up/key */
-  function arcade(make) {
-    var c = document.createElement("canvas"); c.width = 640; c.height = 420; c.tabIndex = 0; stage.appendChild(c);
+  function arcade(make, W, H) {
+    W = W || 640; H = H || 420;
+    var c = document.createElement("canvas"); c.width = W; c.height = H; if (H > W) c.className = "tall"; c.tabIndex = 0; stage.appendChild(c);
     var x = c.getContext("2d"), over = false, last = 0, raf = 0, g;
     var api = { end: function (msg) { over = msg || "Game over"; }, score: score };
     g = make(api); g.reset();
-    function at(e) { var r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * 640 / r.width, y: (e.clientY - r.top) * 420 / r.height }; }
+    function at(e) { var r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
     c.onpointerdown = function (e) { e.preventDefault(); if (over) { over = false; g.reset(); return; } if (g.down) g.down(at(e)); };
     c.onpointermove = function (e) { if (!over && g.move) g.move(at(e)); };
     c.onpointerup = c.onpointerleave = function (e) { if (!over && g.up) g.up(at(e)); };
@@ -31,61 +39,57 @@
     function frame(t) {
       var dt = Math.min(.033, (t - last) / 1000 || .016); last = t;
       if (!over) g.step(dt, x);
-      if (over) { x.fillStyle = "#000a"; x.fillRect(150, 165, 340, 90); x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "bold 26px sans-serif"; x.fillText(over, 320, 205); x.font = "16px sans-serif"; x.fillText("Tap to play again", 320, 235); }
+      if (over) { x.fillStyle = "#000a"; x.fillRect(W / 2 - 170, H / 2 - 45, 340, 90); x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "bold 26px sans-serif"; x.fillText(over, W / 2, H / 2 - 5); x.font = "16px sans-serif"; x.fillText("Tap to play again", W / 2, H / 2 + 25); }
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
     return function () { cancelAnimationFrame(raf); removeEventListener("keydown", key); };
   }
-  function sky(x, a, b) { var g = x.createLinearGradient(0, 0, 0, 420); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, 640, 420); }
+  function light() { return document.documentElement.classList.contains("light"); }
+  function sky(x, a, b, c, d) { var g = x.createLinearGradient(0, 0, 0, 420); g.addColorStop(0, light() && c ? c : a); g.addColorStop(1, light() && d ? d : b); x.fillStyle = g; x.fillRect(0, 0, 640, 420); }
 
-  function flap(api) {
-    var y, v, walls, n, t, going;
-    function hop() { going = true; v = -330; }
-    return {
-      reset: function () { y = 200; v = 0; walls = []; n = 0; t = 0; going = false; api.score("0"); },
-      down: hop, key: hop,
-      step: function (dt, x) {
-        sky(x, "#1b1245", "#6a2a8a");
-        if (going) {
-          v += 900 * dt; y += v * dt; t -= dt;
-          if (t <= 0) { t = 1.7; walls.push({ x: 660, gap: rnd(110, 300) }); }
-          walls.forEach(function (w) {
-            w.x -= 170 * dt;
-            if (!w.done && w.x + 60 < 140) { w.done = 1; api.score(String(++n)); }
-            if (w.x < 160 && w.x + 60 > 120 && (y - 14 < w.gap - 75 || y + 14 > w.gap + 75)) api.end("Bonk! Score " + n);
-          });
-          walls = walls.filter(function (w) { return w.x > -70; });
-          if (y > 410 || y < -20) api.end("Bonk! Score " + n);
-        }
-        x.fillStyle = "#7ef0d0"; walls.forEach(function (w) { x.fillRect(w.x, 0, 60, w.gap - 75); x.fillRect(w.x, w.gap + 75, 60, 420); });
-        emoji(x, "🦇", 140, y, 40);
-        if (!going) emoji(x, "Tap or press space to flap", 320, 320, 20);
-      }
-    };
+  function flap() {
+    var F = window.RBFlap, c = document.createElement("canvas"); c.width = F.W; c.height = F.H; c.className = "tall"; stage.appendChild(c);
+    var sim = F.createSim(Math.random, 1e9), draw = F.scene(c, sim, true), raf, acc = 0, last = performance.now(), overAt = 0;
+    var team = (S && S.team) || 0, KEY = "rb26_ff_flap_best_" + team, best = 0; try { best = +localStorage.getItem(KEY) || 0; } catch (e) {}
+    function show() { score("Score " + sim.score + " · Best " + best); }
+    function keep() { if (sim.score <= best) return; best = sim.score; try { localStorage.setItem(KEY, best); } catch (e) {} if (window.RBSync && team) RBSync.score(team, best).catch(function () {}); }
+    function act() { if (sim.state === "ready") { sim.state = "running"; sim.flap(); } else if (sim.state === "running") sim.flap(); else if (performance.now() - overAt > 500) sim.reset(); show(); }
+    function key(e) { if (e.code !== "Space" && e.code !== "ArrowUp") return; e.preventDefault(); act(); }
+    c.onpointerdown = function (e) { e.preventDefault(); act(); }; addEventListener("keydown", key);
+    function frame(now) {
+      acc += Math.min(100, now - last); last = now;
+      while (acc >= 1000 / 60) { acc -= 1000 / 60; var was = sim.state; sim.step(); if (was === "running") { show(); if (sim.state === "over") { overAt = performance.now(); keep(); show(); } } }
+      draw(); raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame); show();
+    return function () { keep(); cancelAnimationFrame(raf); removeEventListener("keydown", key); };
   }
 
-  function slice(api) {
-    var things, trail, n, lives, t, held;
-    var GOOD = ["🌮", "☕", "📚", "🍎", "🍕", "💾"];
+  function basket(api) {
+    var bx, things, n, lives, t, hold;
+    var BUGS = ["🐛", "🐞", "🕷️", "🪲"], KEEP = ["✅", "💜"];
+    function hud() { api.score(n + " bugs · " + "♥♥♥".slice(0, Math.max(0, lives))); }
+    function hurt(msg) { lives--; hud(); if (lives <= 0) api.end(msg + " " + n + " bugs"); }
     return {
-      reset: function () { things = []; trail = []; n = 0; lives = 3; t = 0; held = false; api.score("0 · ♥♥♥"); },
-      down: function (p) { held = true; trail = [p]; },
-      up: function () { held = false; trail = []; },
-      move: function (p) {
-        if (!held) return; trail.push(p); if (trail.length > 8) trail.shift();
-        things.forEach(function (o) {
-          if (o.cut || Math.hypot(o.x - p.x, o.y - p.y) > 34) return; o.cut = 1;
-          if (o.ch === "🐞") { lives--; } else n++;
-          api.score(n + " · " + "♥♥♥".slice(0, Math.max(0, lives))); if (lives <= 0) api.end("Too many bugs! Score " + n);
-        });
-      },
+      reset: function () { bx = 320; things = []; n = 0; lives = 3; t = 0; hold = 0; hud(); },
+      move: function (p) { bx = Math.max(60, Math.min(580, p.x)); },
+      down: function (p) { bx = Math.max(60, Math.min(580, p.x)); },
+      key: function (k) { if (k === "ArrowLeft") bx = Math.max(60, bx - 60); if (k === "ArrowRight") bx = Math.min(580, bx + 60); },
       step: function (dt, x) {
-        sky(x, "#2a0f3a", "#4b2e83"); t -= dt;
-        if (t <= 0) { t = rnd(.5, 1); things.push({ x: rnd(80, 560), y: 450, vx: rnd(-90, 90), vy: rnd(-640, -500), ch: Math.random() < .18 ? "🐞" : GOOD[Math.floor(rnd(0, GOOD.length))] }); }
-        things.forEach(function (o) { o.vy += 620 * dt; o.x += o.vx * dt; o.y += o.vy * dt; if (o.cut) { emoji(x, "✨", o.x, o.y, 40); } else emoji(x, o.ch, o.x, o.y, 46); });
-        things = things.filter(function (o) { return o.y < 470; });
-        x.strokeStyle = "#fff"; x.lineWidth = 4; x.beginPath(); trail.forEach(function (p, i) { i ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y); }); x.stroke();
+        sky(x, "#141032", "#3b2470", "#cfe4ff", "#f2ecff"); t -= dt;
+        x.fillStyle = light() ? "#4d197933" : "#7ef0d033"; x.font = "14px monospace"; x.textAlign = "left"; for (var i = 0; i < 12; i++) x.fillText("if (bug) { catch(bug); }", (i % 3) * 230 + 10, 40 + Math.floor(i / 3) * 100);
+        if (t <= 0) { t = Math.max(.4, 1 - n / 80); var good = Math.random() < .2; things.push({ x: rnd(50, 590), y: -20, good: good, ch: good ? KEEP[Math.floor(rnd(0, 2))] : BUGS[Math.floor(rnd(0, BUGS.length))], v: rnd(130, 190) + Math.min(n * 3, 140) }); }
+        things.forEach(function (o) {
+          o.y += o.v * dt;
+          if (!o.gone && o.y > 340 && o.y < 380 && Math.abs(o.x - bx) < 62) { o.gone = 1; if (o.good) hurt("You caught good code!"); else { n++; hud(); } }
+          if (!o.gone && o.y > 430) { o.gone = 1; if (!o.good) hurt("Too many bugs got through!"); }
+          if (!o.gone) emoji(x, o.ch, o.x, o.y, 40);
+        });
+        things = things.filter(function (o) { return !o.gone; });
+        x.fillStyle = "#b9792f"; x.beginPath(); x.moveTo(bx - 60, 355); x.lineTo(bx + 60, 355); x.lineTo(bx + 42, 405); x.lineTo(bx - 42, 405); x.closePath(); x.fill();
+        x.strokeStyle = "#7a4d17"; x.lineWidth = 3; for (var k = -30; k <= 30; k += 20) { x.beginPath(); x.moveTo(bx + k * 1.4, 357); x.lineTo(bx + k, 403); x.stroke(); }
+        x.strokeStyle = "#e0a95a"; x.lineWidth = 8; x.beginPath(); x.moveTo(bx - 64, 355); x.lineTo(bx + 64, 355); x.stroke();
       }
     };
   }
@@ -117,7 +121,11 @@
           x.fillStyle = "#c98a4b"; x.fillRect(b.x - 24, b.y - 24, 48, 47); if (b.bug) emoji(x, "🐞", b.x, b.y, 30);
         });
         x.strokeStyle = "#5a3a1a"; x.lineWidth = 8; x.beginPath(); x.moveTo(HOME.x, 374); x.lineTo(HOME.x, HOME.y + 10); x.stroke();
-        if (drag) { x.lineWidth = 3; x.beginPath(); x.moveTo(HOME.x, HOME.y + 10); x.lineTo(bat.x, bat.y); x.stroke(); }
+        if (drag) {
+          x.lineWidth = 3; x.beginPath(); x.moveTo(HOME.x, HOME.y + 10); x.lineTo(bat.x, bat.y); x.stroke();
+          var vx = (HOME.x - bat.x) * 9, vy = (HOME.y - bat.y) * 9, gx = bat.x, gy = bat.y; x.fillStyle = "#ffd98a";
+          for (var g = 1; g <= 90 && gx < 650 && gy < 372; g++) { vy += 600 / 60; gx += vx / 60; gy += vy / 60; if (g % 5 === 0) { x.beginPath(); x.arc(gx, gy, Math.max(2, 6 - g / 22), 0, 7); x.fill(); } }
+        }
         emoji(x, "🦇", bat.x, bat.y, 38);
       }
     };
@@ -168,7 +176,22 @@
       }
     }
     function draw() { el.textContent = ""; board.forEach(function (ch, i) { var b = document.createElement("button"); b.type = "button"; b.textContent = ch; if (i === sel) b.className = "sel"; b.onclick = function () { tap(i); }; el.appendChild(b); }); score(n + " pts"); }
-    function cascade() { if (!alive) return; var m = runs(); if (!m.length) { busy = false; return; } n += m.length * 10; drop(m); draw(); setTimeout(cascade, 260); }
+    function canMove() {
+      for (var i = 0; i < N * N; i++) {
+        var pairs = []; if (i % N < N - 1) pairs.push(i + 1); if (i + N < N * N) pairs.push(i + N);
+        for (var k = 0; k < pairs.length; k++) { swap(i, pairs[k]); var ok = runs().length; swap(i, pairs[k]); if (ok) return true; }
+      }
+      return false;
+    }
+    function reshuffle() {
+      do { for (var i = board.length - 1; i > 0; i--) swap(i, Math.floor(rnd(0, i + 1))); if (!canMove()) board = board.map(pick); } while (runs().length || !canMove());
+    }
+    function settle() {
+      if (canMove()) { busy = false; return; }
+      $("#how").textContent = "No moves left. Reshuffling…";
+      setTimeout(function () { if (!alive) return; reshuffle(); draw(); busy = false; $("#how").textContent = "Tap two neighbors to swap them. Line up three."; }, 900);
+    }
+    function cascade() { if (!alive) return; var m = runs(); if (!m.length) return settle(); n += m.length * 10; drop(m); draw(); setTimeout(cascade, 260); }
     function swap(a, b) { var t = board[a]; board[a] = board[b]; board[b] = t; }
     function tap(i) {
       if (busy) return;
@@ -180,67 +203,119 @@
     }
     for (var i = 0; i < N * N; i++) board.push(pick());
     while (runs().length) drop(runs());
+    if (!canMove()) reshuffle();
     draw();
     return function () { alive = false; };
   }
 
-  function booth() {
-    var alive = true, stream = null;
-    var v = document.createElement("video"); v.className = "cam"; v.autoplay = v.playsInline = v.muted = true; v.style.transform = "scaleX(-1)";
-    var img = new Image(); img.hidden = true; img.alt = "Your photo";
-    var row = document.createElement("div"); row.className = "row";
-    var snap = button("📸 Take photo", function () {
-      if (!v.videoWidth) return;
-      var c = document.createElement("canvas"), w = v.videoWidth, h = v.videoHeight, x; c.width = w; c.height = h; x = c.getContext("2d");
-      x.translate(w, 0); x.scale(-1, 1); x.drawImage(v, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);
-      var u = w / 640; x.fillStyle = "#4D1979"; x.fillRect(0, h - 70 * u, w, 70 * u); x.strokeStyle = "#4D1979"; x.lineWidth = 16 * u; x.strokeRect(0, 0, w, h);
-      x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "bold " + 28 * u + "px sans-serif"; x.fillText("#StartHereGetThere ✈", w / 2, h - 36 * u); x.font = 15 * u + "px sans-serif"; x.fillText("The Amazing Race: Riverbat Edition 2027", w / 2, h - 14 * u);
-      img.src = c.toDataURL("image/jpeg", .9);
-      /* a smaller copy is what goes to the board */
-      var s = document.createElement("canvas"); s.width = 560; s.height = Math.round(560 * h / w); s.getContext("2d").drawImage(c, 0, 0, s.width, s.height); small = s.toDataURL("image/jpeg", .65);
-      send.hidden = !canSend; send.disabled = false; send.textContent = "✈ Send to departures"; img.hidden = false; v.hidden = true; snap.hidden = true; again.hidden = save.hidden = false;
-    });
-    var small = "", canSend = !!(window.RBSync && RBSync.on && S && S.team);
-    var send = button("✈ Send to departures", function () {
-      send.disabled = true; send.textContent = "Sending…";
-      RBSync.photo(S.team, small).then(function () { send.textContent = "✓ Sent! A facilitator will put it up."; }, function () { send.disabled = false; send.textContent = "Couldn't send. Try again"; });
-    });
-    var again = button("↺ Retake", function () { img.hidden = true; v.hidden = false; snap.hidden = false; again.hidden = save.hidden = send.hidden = true; });
-    var save = button("⬇ Save photo", function () { var a = document.createElement("a"); a.href = img.src; a.download = "riverbat-passenger-team-" + ((S && S.team) || "") + ".jpg"; a.click(); });
-    again.hidden = save.hidden = send.hidden = true;
-    row.appendChild(snap); row.appendChild(send); row.appendChild(again); row.appendChild(save); stage.appendChild(v); stage.appendChild(img); stage.appendChild(row);
-    function no() { $("#how").textContent = "The camera isn't available on this computer. Try another app."; snap.hidden = true; v.hidden = true; }
-    if (!navigator.mediaDevices) no(); else navigator.mediaDevices.getUserMedia({ video: true }).then(function (s) { if (!alive) return s.getTracks().forEach(function (t) { t.stop(); }); stream = s; v.srcObject = s; }, no);
-    return function () { alive = false; if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); };
-  }
-
-  function tv() {
-    var V = [["Ready Set Ascender", "T_jwpAiDXOo"], ["ACC Dance", "pz-0fMDWapc"], ["The Bold Way", "cOdtG9u8faU"], ["Voices Uniting Everyone", "UQtINVYAwTQ"]];
-    var screen = document.createElement("div"), row = document.createElement("div"); row.className = "row";
-    function play(id, title, auto) {
-      screen.textContent = ""; var f = document.createElement("iframe"); f.title = title; f.allow = "autoplay; encrypted-media; fullscreen"; f.referrerPolicy = "strict-origin-when-cross-origin";
-      f.src = "https://www.youtube.com/embed/" + id + "?rel=0" + (auto ? "&autoplay=1" : ""); screen.appendChild(f);
+  /* Campus Stack: an original falling-block puzzle with its own small pieces and an ACC look */
+  function stacker(api) {
+    var W = 9, H = 15, CELL = 36, OX = 18, OY = 40;
+    var PIECES = [[[0, 0]], [[0, 0], [1, 0]], [[0, 0], [1, 0], [2, 0]], [[0, 0], [1, 0], [0, 1]], [[0, 0], [1, 0], [0, 1], [1, 1]], [[0, 0], [1, 1]], [[0, 0], [1, 1], [2, 0]]];
+    var LOOK = [["#4d1979", "💜"], ["#c0392b", "★"], ["#d6468c", "♥"], ["#e89b00", "☀"], ["#15925a", "✓"], ["#1f5fae", "ACC"]];
+    var grid, cur, next, t, rows, pts, down;
+    function make() { return { c: PIECES[Math.floor(rnd(0, PIECES.length))].map(function (p) { return p.slice(); }), k: Math.floor(rnd(0, LOOK.length)), x: 3, y: 0 }; }
+    function fits(p, x, y, cells) { return (cells || p.c).every(function (q) { var cx = x + q[0], cy = y + q[1]; return cx >= 0 && cx < W && cy < H && !(cy >= 0 && grid[cy][cx] !== null); }); }
+    function hud() { api.score(pts + " pts · " + rows + " rows"); }
+    function spawn() { cur = next; next = make(); if (!fits(cur, cur.x, cur.y)) api.end("Stacked to the top! " + pts + " pts"); }
+    function lock() {
+      cur.c.forEach(function (q) { grid[cur.y + q[1]][cur.x + q[0]] = cur.k; }); pts += cur.c.length;
+      var kept = grid.filter(function (r) { return r.indexOf(null) >= 0; }), n = H - kept.length;
+      while (kept.length < H) kept.unshift(new Array(W).fill(null));
+      grid = kept; rows += n; pts += n * n * 50; hud(); spawn();
     }
-    V.forEach(function (v) { row.appendChild(button("▶ " + v[0], function () { play(v[1], v[0], true); })); });
-    stage.appendChild(screen); stage.appendChild(row); play(V[0][1], V[0][0]);
-    return function () { screen.textContent = ""; };
+    function fall() { if (fits(cur, cur.x, cur.y + 1)) cur.y++; else lock(); }
+    function side(d) { if (fits(cur, cur.x + d, cur.y)) cur.x += d; }
+    function turn() {
+      var m = Math.max.apply(null, cur.c.map(function (q) { return q[1]; })), r = cur.c.map(function (q) { return [m - q[1], q[0]]; });
+      [0, -1, 1, -2].some(function (d) { if (!fits(cur, cur.x + d, cur.y, r)) return false; cur.c = r; cur.x += d; return true; });
+    }
+    function drop() { while (fits(cur, cur.x, cur.y + 1)) cur.y++; lock(); }
+    function key(k) { if (k === "ArrowLeft") side(-1); else if (k === "ArrowRight") side(1); else if (k === "ArrowUp") turn(); else if (k === "ArrowDown") fall(); else if (k === " ") drop(); }
+    function block(x, px, py, k, size) {
+      x.fillStyle = LOOK[k][0]; RBPhoto.round(x, px + 1, py + 1, size - 2, size - 2, 8); x.fill(); x.fillStyle = "rgba(255,255,255,.25)"; x.fillRect(px + 5, py + 4, size - 10, 5);
+      x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "bold " + (LOOK[k][1] === "ACC" ? 12 : 19) + "px sans-serif"; x.fillText(LOOK[k][1], px + size / 2, py + size / 2 + 6);
+    }
+    var BTN = [["◀", "ArrowLeft"], ["⟳", "ArrowUp"], ["▶", "ArrowRight"], ["⤓", " "]];
+    return {
+      reset: function () { grid = []; for (var i = 0; i < H; i++) grid.push(new Array(W).fill(null)); next = make(); t = 0; rows = 0; pts = 0; spawn(); hud(); },
+      key: key,
+      down: function (p) { if (p.y > 590) key(BTN[Math.max(0, Math.min(3, Math.floor(p.x / 90)))][1]); else if (p.x < 120) side(-1); else if (p.x > 240) side(1); else turn(); },
+      step: function (dt, x) {
+        t += dt; var wait = Math.max(.14, .75 - rows * .03); if (t > wait) { t = 0; fall(); }
+        var l = light(); x.fillStyle = l ? "#efe8ff" : "#120b2c"; x.fillRect(0, 0, 360, 640);
+        x.fillStyle = l ? "#4d1979" : "#ffd98a"; x.textAlign = "left"; x.font = "bold 18px sans-serif"; x.fillText("CAMPUS STACK", OX, 26); x.font = "12px sans-serif"; x.fillText("next", 252, 26);
+        next.c.forEach(function (q) { x.fillStyle = LOOK[next.k][0]; x.fillRect(284 + q[0] * 14, 8 + q[1] * 14, 12, 12); });
+        x.fillStyle = l ? "#fff" : "#1f1547"; x.fillRect(OX, OY, W * CELL, H * CELL);
+        grid.forEach(function (r, y) { r.forEach(function (k, gx) { x.strokeStyle = l ? "#e3d8ff" : "#2d2064"; x.strokeRect(OX + gx * CELL, OY + y * CELL, CELL, CELL); if (k !== null) block(x, OX + gx * CELL, OY + y * CELL, k, CELL); }); });
+        cur.c.forEach(function (q) { block(x, OX + (cur.x + q[0]) * CELL, OY + (cur.y + q[1]) * CELL, cur.k, CELL); });
+        BTN.forEach(function (b, i) { x.fillStyle = "#ffd98a"; RBPhoto.round(x, i * 90 + 8, 592, 74, 42, 20); x.fill(); x.fillStyle = "#22134a"; x.textAlign = "center"; x.font = "bold 22px sans-serif"; x.fillText(b[0], i * 90 + 45, 621); });
+      }
+    };
   }
 
-  var APPS = [
-    ["Bat Flap", "🦇", "#5b3bb0", "Tap or press space to fly through the gaps.", function () { return arcade(flap); }],
-    ["Snack Slice", "🌮", "#b0453b", "Hold and swipe to slice the snacks. Don't slice the bugs.", function () { return arcade(slice); }],
-    ["Bug Blaster", "🎯", "#2f7a4a", "Pull the bat back and let go. Knock out every bug.", function () { return arcade(launch); }],
-    ["Riverbat Match", "💜", "#a03b8a", "Tap two neighbors to swap them. Line up three.", match],
-    ["Campus Dash", "🏃", "#b07a1e", "Left and right arrows to change lanes, up to jump. Or swipe.", function () { return arcade(lanes({ hero: "🏃", stuff: ["🚧", "🪑", "📦"], ground: "#3d6b3a", road: "#8a6a55", jump: true })); }],
-    ["Shuttle Rush", "🚍", "#1e6fb0", "Left and right arrows to dodge traffic. Or tap a side.", function () { return arcade(lanes({ hero: "🚍", stuff: ["🚘", "🚖", "🚔"], ground: "#2f5a46", road: "#33333d" })); }],
-    ["Photo Booth", "📸", "#c2477a", "Smile! Tap Send to departures to share your photo with the room.", booth],
-    ["ACC TV", "📺", "#6b2fa8", "Pick a video.", tv]
-  ];
-  function home() { if (stop) stop(); stop = null; stage.textContent = ""; score(""); $("#app").hidden = true; $("#home").hidden = false; }
-  APPS.forEach(function (a) {
-    var b = document.createElement("button"); b.type = "button"; b.innerHTML = '<i style="background:' + a[2] + '">' + a[1] + "</i>" + a[0];
-    b.onclick = function () { $("#home").hidden = true; $("#app").hidden = false; $("#appName").textContent = a[0]; $("#how").textContent = a[3]; stop = a[4](); };
-    $("#home").appendChild(b);
-  });
-  $("#homeBtn").onclick = home;
+  /* Patch Panel: run a cable between each matching pair without crossing */
+  function patch(api) {
+    var KINDS = [["🖥️", "#ff5d73"], ["🗄️", "#3ecf8e"], ["🔌", "#ffb020"], ["💾", "#4aa3ff"], ["🖨️", "#c77dff"], ["📡", "#ff8a3d"], ["⌨️", "#2ad4d4"]];
+    var level = 1, N, ends, paths, active, done;
+    /* a shuffled snake through every square, cut into pieces, so every board can be solved */
+    function build() {
+      N = Math.min(7, 5 + Math.floor((level - 1) / 2)); var path = [];
+      for (var y = 0; y < N; y++) for (var i = 0; i < N; i++) path.push(y * N + (y % 2 ? N - 1 - i : i));
+      function near(a) { var o = []; if (a % N) o.push(a - 1); if (a % N < N - 1) o.push(a + 1); if (a >= N) o.push(a - N); if (a + N < N * N) o.push(a + N); return o; }
+      for (var k = 0; k < 600; k++) {
+        if (Math.random() < .5) path.reverse();
+        var opts = near(path[0]).filter(function (v) { return v !== path[1]; }), v = opts[Math.floor(rnd(0, opts.length))], at = path.indexOf(v);
+        path = path.slice(0, at).reverse().concat(path.slice(at));
+      }
+      var count = Math.min(KINDS.length, N), len = Math.floor(path.length / count), p = 0; ends = [];
+      for (var c = 0; c < count; c++) { var seg = path.slice(p, c === count - 1 ? path.length : p + len); ends.push([seg[0], seg[seg.length - 1]]); p += len; }
+      paths = ends.map(function () { return []; }); active = -1; done = false; hud();
+    }
+    function joined(i) { var p = paths[i]; return p.length > 1 && ends[i].indexOf(p[0]) >= 0 && ends[i].indexOf(p[p.length - 1]) >= 0 && p[0] !== p[p.length - 1]; }
+    function hud() { api.score("Panel " + level + " · " + (ends ? ends.filter(function (e, i) { return joined(i); }).length : 0) + "/" + (ends ? ends.length : 0) + " cables"); }
+    function cell(pt) { var s = 400 / N, cx = Math.floor((pt.x - 120) / s), cy = Math.floor((pt.y - 10) / s); return cx < 0 || cy < 0 || cx >= N || cy >= N ? -1 : cy * N + cx; }
+    function endOf(c) { for (var i = 0; i < ends.length; i++) if (ends[i].indexOf(c) >= 0) return i; return -1; }
+    function extend(c) {
+      var p = paths[active], last = p[p.length - 1], back = p.indexOf(c);
+      if (back >= 0) { p.length = back + 1; return hud(); }
+      if (joined(active)) return;
+      var d = Math.abs(c - last); if (!(d === N || (d === 1 && Math.floor(c / N) === Math.floor(last / N)))) return;
+      var e = endOf(c); if (e >= 0 && e !== active) return;
+      paths.forEach(function (o, i) { if (i !== active && o.indexOf(c) >= 0) o.length = 0; });
+      p.push(c); hud();
+    }
+    return {
+      reset: function () { level = 1; build(); },
+      down: function (pt) {
+        if (done) { level++; return build(); }
+        var c = cell(pt); if (c < 0) return; var e = endOf(c);
+        if (e >= 0) { active = e; paths[e] = [c]; } else paths.forEach(function (p, i) { if (p.indexOf(c) >= 0) { active = i; p.length = p.indexOf(c) + 1; } });
+        hud();
+      },
+      move: function (pt) {
+        if (active < 0 || done) return; var c = cell(pt); if (c < 0) return;
+        for (var guard = 0; guard < 8; guard++) {
+          var last = paths[active][paths[active].length - 1]; if (c === last) break;
+          if (paths[active].indexOf(c) >= 0) { extend(c); break; }
+          var dx = c % N - last % N, dy = Math.floor(c / N) - Math.floor(last / N), before = paths[active].length;
+          extend(Math.abs(dx) >= Math.abs(dy) ? last + Math.sign(dx) : last + Math.sign(dy) * N); if (paths[active].length === before) break;
+        }
+      },
+      up: function () { active = -1; if (!done && ends.every(function (e, i) { return joined(i); })) done = true; },
+      step: function (dt, x) {
+        var l = light(), s = 400 / N; x.fillStyle = l ? "#e8e2f7" : "#10101c"; x.fillRect(0, 0, 640, 420);
+        x.fillStyle = l ? "#fff" : "#1b1d2e"; x.fillRect(120, 10, 400, 400);
+        for (var c = 0; c < N * N; c++) { x.strokeStyle = l ? "#d8cfee" : "#2c2f49"; x.strokeRect(120 + (c % N) * s, 10 + Math.floor(c / N) * s, s, s); }
+        function at(c) { return [120 + (c % N + .5) * s, 10 + (Math.floor(c / N) + .5) * s]; }
+        x.lineCap = x.lineJoin = "round";
+        paths.forEach(function (p, i) { if (p.length < 2) return; [[s * .34, KINDS[i][1]], [s * .08, "rgba(255,255,255,.55)"]].forEach(function (st) { x.lineWidth = st[0]; x.strokeStyle = st[1]; x.beginPath(); p.forEach(function (c, k) { var a = at(c); k ? x.lineTo(a[0], a[1]) : x.moveTo(a[0], a[1]); }); x.stroke(); }); });
+        ends.forEach(function (e, i) { e.forEach(function (c) { var a = at(c); x.fillStyle = KINDS[i][1]; x.beginPath(); x.arc(a[0], a[1], s * .38, 0, 7); x.fill(); emoji(x, KINDS[i][0], a[0], a[1], s * .4); }); });
+        if (done) { x.fillStyle = "#000b"; x.fillRect(150, 165, 340, 90); x.fillStyle = "#7ef0d0"; x.textAlign = "center"; x.font = "bold 26px sans-serif"; x.fillText("✓ Network online!", 320, 205); x.fillStyle = "#fff"; x.font = "16px sans-serif"; x.fillText("Tap for the next panel", 320, 235); }
+      }
+    };
+  }
+
+  window.Lounge = { S: S, stage: stage, score: score, button: button, emoji: emoji, rnd: rnd, light: light, arcade: arcade,
+    games: { flap: flap, basket: basket, launch: launch, lanes: lanes, match: match, stacker: stacker, patch: patch } };
 })();

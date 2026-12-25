@@ -85,9 +85,14 @@ Race.register(1, function () {
     bubble(raw.trim(), "me"); Race.sfx("send"); input.value = "";
     var name = cleanName(raw);
     if (!name) { return botSay("I didn't catch that. What should I call you?"); }
+    meet(name);
+  });
+  var skip = document.createElement("button"); skip.type = "button"; skip.className = "ghost"; skip.textContent = "Skip"; skip.title = "Skip your name";
+  form.appendChild(skip); skip.onclick = function () { if (busy) return; Race.ctx(); meet("racer"); };
+  function meet(name) {
     Race.setName(name); form.hidden = true;
     botSay("Hi, " + name + "! I am ECHO. 🦇 Something scrambled my memory overnight, and everything I knew about ACC is jumbled up. Answer my questions to restore it.\n\nLet's start the challenge!", function () { ask(0); });
-  });
+  }
 
   /* ----- quiz step ----- */
   function ask(i) {
