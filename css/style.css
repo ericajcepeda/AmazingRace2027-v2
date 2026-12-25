@@ -394,3 +394,26 @@ html.light .pb{background:rgba(255,255,255,.7)}
 /* ombre stack: older messages fade toward the top */
 .notif img.nimg{display:block; width:100%; margin-top:8px; border-radius:10px}
 #toasts .notif{transition:opacity .4s ease}
+
+/* Level 1 wave */
+#level1{position:relative; overflow:hidden}
+#level1>*:not(#wave){position:relative; z-index:1}
+#wave{position:absolute; inset:0; width:100%; height:100%; z-index:0; opacity:.45; pointer-events:none}
+#level1 .chat{background:rgba(14,8,32,.62)}
+html.light #level1 .chat{background:rgba(255,255,255,.82)}
+/* Level 3 wireframe + mock page */
+.wirewrap{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:stretch; margin:0 0 14px}
+.wirewrap .wire{margin:0; max-width:none}
+.wire .wb,.mock .mz{cursor:pointer; transition:box-shadow .15s, background-color .15s}
+.wire .wb.hl{border-color:var(--gold); box-shadow:0 0 0 3px var(--gold)}
+.mock{background:#fff; color:#1a1240; border-radius:12px; border:2px solid var(--line); padding:8px; display:flex; flex-direction:column; gap:6px; font-size:14px}
+.mock .mz{border-radius:6px; padding:6px 8px; margin:0}
+.mock .m-a{background:#2a1b4a; color:#fff; font-weight:bold}
+.mock .m-b{background:#efe6ff; display:flex; gap:14px}
+.mock .m-c{background:linear-gradient(#9fd3ff,#e6d7ff); display:flex; justify-content:center; min-height:80px; align-items:center}
+.mock .m-c img{width:70px}
+.mock ul.mz{padding-left:26px}
+.mock .m-e span{display:inline-block; background:#ff8fd0; border-radius:20px; padding:6px 14px; font-weight:bold}
+.mock .m-f{background:#2a1b4a; color:#d9ccff; font-size:12px; text-align:center}
+.mock .mz.hl{box-shadow:0 0 0 4px #ffb000, 0 0 14px #ffb000; position:relative; z-index:1}
+@media (max-width:700px){.wirewrap{grid-template-columns:1fr}}
