@@ -1,0 +1,28 @@
+/* Airport skin layered over style.css */
+:root{--bg:#07111f;--bg2:#0d1c30;--card:#102339;--card2:#16304d;--line:#2d5278;--ink:#eef6ff;--muted:#9db6d0;--pink:#ffcc33;--pink2:#ffe08a;--lav:#7cc4ff}
+body{background:radial-gradient(1000px 500px at 80% -10%,#1d4a78 0%,transparent 60%),var(--bg)}
+body::before{opacity:.25}
+html.light{--bg:#eaf2fb;--bg2:#dbe9f8;--card:#fff;--card2:#eef5fd;--line:#a9c4e0;--ink:#10233a;--muted:#46627f;--pink:#f2b200;--pink2:#7a5300;--lav:#135c9e}
+html.light body{background:var(--bg)}
+html.light .story,html.light h3{color:var(--ink)}
+.tag{color:#10233a}
+.stripe{height:10px;border-radius:99px;background:repeating-linear-gradient(135deg,#ffcc33 0 16px,#10233a 16px 32px);margin:10px 0}
+.pass{display:grid;grid-template-columns:1fr auto;background:#fdf8ea;color:#14253a;border-radius:18px;overflow:hidden;margin:14px 0;font-family:var(--mono);text-align:left}
+.pass>div{padding:16px}
+.pass .stub{border-left:3px dashed #9aa9b8;background:#ffcc33;text-align:center}
+.pass small{display:block;color:#5a6b7d;text-transform:uppercase;font-size:11px}
+.pass b{font-size:22px}
+.flapboard{background:#05080d;border:4px solid #26384d;border-radius:14px;padding:10px;font-family:var(--mono);overflow-x:auto}
+.flaprow{display:grid;grid-template-columns:1.1fr 1.4fr .7fr 1.3fr;gap:6px;margin:4px 0}
+.flaprow span{background:#111a26;color:#ffd34d;padding:7px 8px;border-radius:4px;text-transform:uppercase;font-weight:700;white-space:nowrap;border-bottom:2px solid #000}
+.flaprow.head span{background:none;color:#7f97b0;font-size:12px;border:0;padding:2px 8px}
+.flap{animation:flip .6s ease}
+@keyframes flip{0%{transform:rotateX(90deg)}60%{transform:rotateX(-18deg)}100%{transform:rotateX(0)}}
+.scan{position:relative;overflow:hidden}
+.scan::after{content:"";position:absolute;left:0;right:0;height:3px;background:#7ef0d0;box-shadow:0 0 14px #7ef0d0;animation:scan 2.6s linear infinite;pointer-events:none}
+@keyframes scan{from{top:0}to{top:100%}}
+.manual{border:2px dashed var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:15px}
+.hold{color:var(--bad);font-family:var(--mono);font-weight:700;min-height:1.5em}
+.plane{font-size:44px;display:inline-block}
+.plane.go{animation:takeoff 2.4s ease-in forwards}
+@keyframes takeoff{to{transform:translate(70vw,-240px) rotate(-12deg);opacity:0}}
