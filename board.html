@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Control · Departures</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/airport.css">
+<style>
+main{max-width:1200px}.flapboard{font-size:clamp(13px,1.9vw,24px)}
+.flaprow{grid-template-columns:1fr 1.5fr 1.5fr 1.3fr}
+.done span:last-child{color:#7ef0d0}
+</style>
+</head>
+<body>
+<main>
+  <h1>🛫 Departures · Mission Control</h1>
+  <p><span id="clock"></span> · <span id="count"></span> <span id="conn" class="msg no"></span></p>
+  <div class="flapboard">
+    <div class="flaprow head"><span>Flight</span><span>🚫 Roadblock</span><span>⏩ Fast Forward</span><span>Status</span></div>
+    <div id="rows"></div>
+  </div>
+  <p style="margin-top:20px"><button class="ghost small" id="clear">Facilitator: clear the board</button></p>
+</main>
+<script src="js/util.js"></script><script src="js/config.js"></script><script src="js/sync.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); }, prev = {};
+  var RB = ["Gate", "Lvl 1 · AI", "Lvl 2 · Data", "Lvl 3 · Web", "Lvl 4 · Python", "Lvl 5 · Game", "Flight plan"];
+  var FF = ["Check-in", "Baggage", "Baggage card", "Departures", "Security card", "Tower", "Gate card", "Cleared ✓"];
+  function cells(n, t) {
+    var rb = t.rb ? (t.rb.done ? "Complete ✓" : RB[t.rb.level] || "Gate") : "—";
+    var ff = t.ff ? FF[t.ff.step] : "—";
+    var status = t.rb && t.rb.done ? "Landed" : t.ff && t.ff.done ? "Awaiting partner" : (t.rb && t.rb.level > 1) || (t.ff && t.ff.step > 1) ? "In flight" : "Boarding";
+    return ["RB " + (n < 10 ? "0" + n : n), rb, ff, status];
+  }
+  function draw(data) {
+    var keys = Object.keys(data).sort(function (a, b) { return a - b; });
+    $("#count").textContent = keys.length + " team" + (keys.length === 1 ? "" : "s") + " checked in";
+    Object.keys(prev).forEach(function (k) { if (!data[k]) { prev[k].el.remove(); delete prev[k]; } });
+    keys.forEach(function (k) {
+      var c = cells(+k, data[k]), p = prev[k];
+      if (!p) { p = prev[k] = { el: document.createElement("div"), v: [] }; p.el.innerHTML = "<span></span><span></span><span></span><span></span>"; }
+      p.el.className = "flaprow" + (data[k].rb && data[k].rb.done ? " done" : "");
+      c.forEach(function (v, i) { if (p.v[i] !== v) { var s = p.el.children[i]; s.textContent = v; s.classList.remove("flap"); void s.offsetWidth; s.classList.add("flap"); p.v[i] = v; } });
+      $("#rows").appendChild(p.el);
+    });
+  }
+  function poll() {
+    RBSync.all().then(function (d) { $("#conn").textContent = ""; draw(d); }, function () { $("#conn").textContent = "Connection lost, retrying…"; })
+      .then(function () { setTimeout(poll, 3000); });
+  }
+  setInterval(function () { $("#clock").textContent = new Date().toLocaleTimeString(); }, 1000);
+  $("#clear").onclick = function () {
+    if (window.RBU.hn(prompt("Hub code") || "") !== window.RACE.hubHash) return;
+    Object.keys(prev).forEach(function (k) { RBSync.reset(k); });
+  };
+  if (RBSync.on) poll(); else $("#conn").textContent = "Not connected yet: add your Firebase URL in js/config.js (see SETUP.md).";
+})();
+</script>
+</body>
+</html>

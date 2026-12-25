@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>try{if(localStorage.getItem("rb26_theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fast Forward · Riverbat Airport</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/airport.css">
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<header id="topbar"><div class="bar-wrap">
+  <div class="bar-top">
+    <span>✈️ <b>Fast Forward</b> · <span id="barTeam"></span></span>
+    <span><button class="ghost small" id="inboxBtn">📬<span id="inboxBadge" class="badge" hidden>0</span></button> <button class="ghost small" id="themeBtn">☀️ Light mode</button> <button class="ghost small" id="muteBtn">🔔 Sound on</button></span>
+  </div>
+  <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+</div></header>
+<div id="inbox" hidden aria-label="Messages"></div>
+<main>
+<section class="panel" id="s0">
+  <span class="tag">⏩ Fast Forward · Riverbat International</span>
+  <h1>Ground stop!</h1>
+  <div class="stripe"></div>
+  <p class="story">R.B.'s flight is stuck at the gate. The overnight update broke the airport's web systems, and you're the only one in the tower. Clear <b>Baggage Scan</b>, repair the <b>Departure Board</b> and rebuild the <b>Control Tower</b>.</p>
+  <div class="pass"><div><small>Passenger</small><b>Team <span class="tn"></span></b><small style="margin-top:8px">Route</small>BAT LAB ✈ ? ? ?</div><div class="stub"><small>Gate</small><b>???</b></div></div>
+  <p>🎧 Headphones on. 🤫 No talking to your partner.</p>
+  <button id="startBtn">Check in ✦</button>
+</section>
+
+<section class="level" id="s1" hidden>
+  <span class="tag">Stop 1 · Baggage Scan</span><h2>Find the broken line in each bag</h2>
+  <div class="manual">📘 <b>Security manual.</b> <b>HTML</b> is a page's skeleton: most tags open <code>&lt;p&gt;</code> and close <code>&lt;/p&gt;</code>, and a picture uses <code>src</code> (source). <b>CSS</b> is the skin: each rule line reads <code>property: value;</code></div>
+  <p>Bag <b id="bagNum">1</b> of 3. A wrong click means a TSA hold!</p>
+  <div class="line-btns scan" id="bag"></div>
+  <div class="hold" id="hold"></div><div class="msg" id="bagMsg"></div>
+</section>
+
+<section class="level" id="s2" hidden>
+  <span class="tag">Stop 2 · Departure Board</span><h2>Repair the board</h2>
+  <div class="flapboard">
+    <div class="flaprow head"><span>Flight</span><span>Destination</span><span>Gate</span><span>Status</span></div>
+    <div class="flaprow"><span>RB 27</span><span id="mbDest">#?!%</span><span id="mbGate">3</span><span id="mbStat">ERROR</span></div>
+  </div>
+  <div class="stage" id="r1"><h3>Repair A · The status text is invisible</h3>
+    <p>The background is <b>navy</b>. CSS decides how things look. Which line makes the status show up in <b>gold</b>?</p><div class="line-btns" id="cssFix"></div><div class="msg" id="cssMsg"></div></div>
+  <div class="stage locked" id="r2"><h3>Repair B · Wrong gate</h3>
+    <p>JavaScript is the brain. Read it, then answer.</p>
+    <pre class="code">let gate = 3;
+button.onclick = function () {
+  gate = gate + 3;
+};</pre>
+    <div class="q"><label for="gateIn">How many clicks until the board reads <b>Gate 12</b>?</label><div class="row"><input type="number" id="gateIn"><button class="small" id="gateBtn">Send it</button></div><div class="msg" id="gateMsg"></div></div></div>
+  <div class="stage locked" id="r3"><h3>Repair C · Sort the wiring</h3>
+    <p>Put each piece of the board into its layer.</p><div class="pool dz" id="ffPool"></div><div class="buckets" id="ffBuckets"></div>
+    <div class="row" style="margin-top:10px"><button id="ffSortCheck">Power up the board</button></div><div class="msg" id="ffSortMsg"></div></div>
+</section>
+
+<section class="level" id="s3" hidden>
+  <span class="tag">Stop 3 · Control Tower</span><h2>Rebuild the tower page</h2>
+  <p>Put the page in order, top to bottom. <b>Careful:</b> some lines are broken decoys that don't belong anywhere. Inside the page, the heading comes before the button.</p>
+  <div class="stage"><div class="pool dz" id="ffOrdPool"></div><div class="slots" id="ffSlots"></div>
+    <div class="row" style="margin-top:10px"><button id="ffOrdCheck">Request clearance</button></div><div class="msg" id="ffOrdMsg"></div></div>
+</section>
+
+<section class="panel" id="s4" hidden style="text-align:center">
+  <span class="plane" id="plane">✈️</span>
+  <h2>Cleared for takeoff!</h2>
+  <p>Your half of the flight plan:</p>
+  <div class="pass"><div><small>Boarding code</small><b id="boardingCode"></b><small style="margin-top:8px">Passenger</small>Team <span class="tn"></span></div><div class="stub"><small>Gate</small><b>12</b></div></div>
+  <p><b>Write it down and stay quiet.</b> When your partner reaches the final flight plan screen, they'll need this code. Then you can talk!</p>
+  <p id="boardLink" hidden><a href="board.html" target="_blank" rel="noopener">📺 Watch the departure board while you wait</a></p>
+</section>
+
+<section class="panel" id="gate" hidden>
+  <span class="tag" id="gateTag"></span><h2>Find the airport card</h2>
+  <p id="gateText"></p>
+  <form id="cardForm" autocomplete="off" class="row"><input type="text" id="cardIn" placeholder="Card code" maxlength="30"><button>Scan card</button></form>
+  <div class="msg" id="cardMsg"></div>
+</section>
+</main>
+<div id="toasts"></div>
+<button id="hubBtn" title="Facilitator hub">⚙</button>
+<div id="hub" hidden><div class="hub-card">
+  <div class="row" style="justify-content:space-between"><h3 style="margin:0">⚙ Facilitator Hub</h3><button class="ghost small" id="hubClose">Close</button></div>
+  <form id="hubLogin" autocomplete="off" class="row"><input type="password" id="hubCode" placeholder="Hub code"><button>Unlock</button></form>
+  <div id="hubPanel" class="hub-grid" hidden><button id="hubSkip">⏭ Skip current step</button><button class="ghost" id="hubReset">♻ Reset this team</button></div>
+</div></div>
+<script src="js/util.js"></script>
+<script src="js/config.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/dnd.js"></script>
+<script src="js/ff.js"></script>
+<script src="js/curio.js"></script>
+</body>
+</html>
