@@ -26,3 +26,14 @@ html.light .story,html.light h3{color:var(--ink)}
 .plane{font-size:44px;display:inline-block}
 .plane.go{animation:takeoff 2.4s ease-in forwards}
 @keyframes takeoff{to{transform:translate(70vw,-240px) rotate(-12deg);opacity:0}}
+main:has(#s3:not([hidden])){max-width:1150px}
+.tower{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
+.preview{position:sticky;top:90px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card2)}
+.preview small{font-family:var(--mono);color:var(--muted);text-transform:uppercase}
+.pvtab{background:var(--bg);border-radius:8px 8px 0 0;padding:6px 10px;margin-top:6px;font-family:var(--mono);font-size:13px}
+.pvpage{background:#10233a;color:#fff;min-height:160px;padding:14px;text-align:center;border-radius:0 0 8px 8px}
+.pvpage h4{margin:8px 0;font-size:24px}
+.pvpage h4.gold{color:gold}
+.pvbtn{display:inline-block;background:#e9ecef;color:#10233a;border-radius:6px;padding:6px 12px;margin:6px}
+.pvnotes{padding-left:0;list-style:none;font-size:14px;margin:8px 0 0}
+@media (max-width:760px){.tower{grid-template-columns:1fr}.preview{position:static}}
