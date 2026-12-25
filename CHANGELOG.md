@@ -2,6 +2,11 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.11.0] - 2026-12-25
+### Added
+- Seatback screen for the Fast Forward partner: six games, a photo booth and ACC videos.
+- Departure board: facilitators can show passenger photos, sent from the photo booth (after tapping Show) or added from their own computer.
+
 ## [2.10.0] - 2026-12-25
 ### Added
 - Departure board: facilitators can mark a team as done, or undo it, from the gear panel.

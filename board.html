@@ -20,6 +20,9 @@ main{max-width:1300px}
 .frow i.flip{animation:flip .5s ease}
 .empty{color:#8b929c;padding:18px 4px;text-transform:uppercase;letter-spacing:.14em}
 .foot{color:#8b929c;font-family:var(--mono)}
+#show{margin:14px auto 0;text-align:center}#show figcaption{color:#ffcc00;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}#show img{max-width:100%;max-height:42vh;border-radius:12px}
+#queue div{display:flex;align-items:center;gap:8px;margin-top:8px}#queue img{width:110px;border-radius:6px}
+.hub-card{max-height:92vh;overflow:auto}
 #jet{position:fixed;left:0;top:0;width:64px;height:64px;pointer-events:none;z-index:20;shape-rendering:crispEdges}
 #player iframe{display:block;margin-top:10px;width:min(360px,100%);aspect-ratio:16/9;border:0;border-radius:10px}
 </style>
@@ -32,6 +35,7 @@ main{max-width:1300px}
     <div id="rows"></div>
     <div class="empty" id="empty">Waiting for the first flight to check in…</div>
   </div>
+  <figure id="show" hidden><figcaption>See our passengers · #StartHereGetThere</figcaption><img id="showImg" alt="Race passengers"></figure>
   <p class="foot">Mission Control · <span id="count"></span> <span id="conn" class="msg no"></span></p>
 </main>
 <button id="hubBtn" title="Facilitator hub" aria-label="Facilitator hub">⚙</button>
@@ -43,6 +47,8 @@ main{max-width:1300px}
     <div class="row"><button type="button" id="music">🎵 Play music</button> <button type="button" class="ghost" id="clear">Clear the board</button></div>
     <div class="row" style="margin-top:10px"><label for="markTeam">Team</label> <select id="markTeam"></select> <button type="button" id="markDone">Mark as done</button> <button type="button" class="ghost" id="markUndo">Undo</button></div>
     <div class="msg" id="markMsg"></div>
+    <div class="row" style="margin-top:10px"><label for="pics">📷 See our passengers: add photos</label> <input type="file" id="pics" accept="image/*" multiple> <button type="button" class="ghost" id="picsOff">Remove photos</button></div>
+    <div id="queue"></div>
     <div id="player"></div>
   </div>
 </div></div>
@@ -88,9 +94,8 @@ main{max-width:1300px}
       c.forEach(function (v, i) { tiles(el.children[i], v, W[i]); });
     });
   }
-  function poll() {
-    RBSync.all().then(function (d) { $("#conn").textContent = ""; draw(d); }, function () { $("#conn").textContent = "Connection lost, retrying…"; })
-      .then(function () { setTimeout(poll, 3000); });
+  function watch() {
+    RBSync.watch(function (d) { draw(d); gather(d); }, function (ok) { $("#conn").textContent = ok ? "" : "Connection lost, retrying…"; });
   }
   /* facilitator hub: hidden behind the gear, opened with the hub code; closing it leaves the music playing */
   $("#hubBtn").onclick = function () { $("#hub").hidden = false; };
@@ -115,6 +120,37 @@ main{max-width:1300px}
   }
   $("#markDone").onclick = function () { mark(true); };
   $("#markUndo").onclick = function () { mark(false); };
+  /* passenger photos come from this computer and are never uploaded; a reload clears them */
+  var pics = [], at = 0, timer = 0;
+  var sent = {}, okd = {}, shown = "";
+  try { okd = JSON.parse(localStorage.getItem("rb26_photos_ok")) || {}; } catch (e) {}
+  function all() { return pics.concat(Object.keys(sent).filter(function (n) { return okd[n] === RBU.hn(sent[n]); }).map(function (n) { return sent[n]; })); }
+  function next() { var l = all(); if (l.length) $("#showImg").src = l[at++ % l.length]; }
+  function showPics() {
+    var l = all(), sig = l.map(function (u) { return u.length + u.slice(-24); }).join();
+    if (sig === shown) return; shown = sig;
+    clearInterval(timer); at = 0; $("#show").hidden = !l.length; next(); if (l.length > 1) timer = setInterval(next, 5000);
+  }
+  /* photos sent from the seatback screens wait here until a facilitator taps Show */
+  function gather(d) {
+    sent = {};
+    Object.keys(d).forEach(function (n) { var p = d[n].photo; if (typeof p === "string" && p.length < 400000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p)) sent[n] = p; });
+    queue(); showPics();
+  }
+  function queue() {
+    var q = $("#queue"); q.textContent = "";
+    Object.keys(sent).forEach(function (n) {
+      var row = document.createElement("div"), img = new Image(), label = document.createElement("span"), on = okd[n] === RBU.hn(sent[n]);
+      img.src = sent[n]; img.alt = "Photo from team " + n; label.textContent = "Team " + n;
+      var show = document.createElement("button"); show.type = "button"; show.textContent = on ? "✓ Showing · hide" : "Show";
+      show.onclick = function () { if (on) delete okd[n]; else okd[n] = RBU.hn(sent[n]); try { localStorage.setItem("rb26_photos_ok", JSON.stringify(okd)); } catch (e) {} queue(); showPics(); };
+      var del = document.createElement("button"); del.type = "button"; del.className = "ghost"; del.textContent = "Delete";
+      del.onclick = function () { RBSync.photo(n, null); };
+      row.appendChild(img); row.appendChild(label); row.appendChild(show); row.appendChild(del); q.appendChild(row);
+    });
+  }
+  $("#pics").onchange = function () { Array.prototype.forEach.call(this.files, function (f) { pics.push(URL.createObjectURL(f)); }); this.value = ""; showPics(); };
+  $("#picsOff").onclick = function () { pics.forEach(function (u) { URL.revokeObjectURL(u); }); pics = []; okd = {}; try { localStorage.removeItem("rb26_photos_ok"); } catch (e) {} queue(); showPics(); };
   $("#music").onclick = function () {
     var box = $("#player"), btn = $("#music");
     if (box.firstChild) { box.textContent = ""; btn.textContent = "🎵 Play music"; return; }
@@ -140,7 +176,7 @@ main{max-width:1300px}
     requestAnimationFrame(fly);
   }
   requestAnimationFrame(fly);
-  if (RBSync.on) poll(); else $("#conn").textContent = "Not connected yet: add your Firebase URL in js/config.js (see SETUP.md).";
+  if (RBSync.on) watch(); else $("#conn").textContent = "Not connected yet: add your Firebase URL in js/config.js (see SETUP.md).";
 })();
 </script>
 </body>
