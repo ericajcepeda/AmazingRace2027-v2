@@ -193,6 +193,7 @@
     if (S.solved[n - 1]) return;
     S.solved[n - 1] = 1; if (S.unlocked < n) S.unlocked = n; save();
     stamp("s" + n);
+    if (window.RBFly) RBFly.passport(n, S);
     sfx("win"); confetti(false);
     toast("🦇 <b>Fragment " + n + " restored!</b> " + frag(n));
     renderReward(n, true); refreshBar();
@@ -352,7 +353,7 @@
       S.solved[L - 1] = 1; S.unlocked = L + 1; save(); hubReload(L + 1 === 6 ? "finale" : "level" + (L + 1));
     });
     function allDone() { hubEnsureStarted(); S.solved = [1, 1, 1, 1, 1]; S.unlocked = 6; }
-    $("#hubFinal").addEventListener("click", function () { allDone(); S.finale = false; save(); hubReload("finale"); });
+    $("#hubFinal").addEventListener("click", function () { allDone(); S.finale = false; S.planOk = 0; S.judged = 0; save(); hubReload("finale"); });
     var doneArm = 0, resetArm = 0;
     $("#hubDone").addEventListener("click", function () {
       var b = $("#hubDone"); if (!doneArm) { doneArm = 1; b.textContent = "Tap again to confirm"; setTimeout(function () { doneArm = 0; b.textContent = "🎉 Show the success screen"; }, 3500); return; }

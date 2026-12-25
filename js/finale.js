@@ -23,7 +23,7 @@ Race.register(6, function () {
       var img = new Image(); img.referrerPolicy = "no-referrer"; img.alt = D.name;
       img.onload = function () { holder.innerHTML = ""; holder.appendChild(img); }; img.onerror = tryNext; img.src = list.shift();
     })();
-    if (S.judged) { $("#judgeOk").hidden = false; $("#judgeOk").textContent = "✓ Verified by judge"; $("#judgeForm").hidden = true; }
+    if (S.judged) { RBFly.landed(S); $("#judgeOk").hidden = false; $("#judgeOk").textContent = "✓ Verified by judge"; $("#judgeForm").hidden = true; }
     $("#reveal").hidden = false; document.getElementById("finale").classList.add("done");
     Race.celebrate();
     setTimeout(function () { $("#reveal").scrollIntoView({ behavior: "smooth", block: "start" }); }, 200);
@@ -33,6 +33,7 @@ Race.register(6, function () {
     if (Race.hn($("#judgeIn").value) === C.judgeHash) {
       S.judged = Date.now(); Race.save(); $("#judgeIn").value = ""; msg.textContent = ""; $("#judgeForm").hidden = true;
       $("#judgeOk").hidden = false; Race.sfx("win"); Race.confetti(false);
+      setTimeout(function () { RBFly.landed(S); }, 1800);
     } else { Race.sfx("no"); msg.className = "msg no"; msg.textContent = "That's not the judge code."; }
   });
   function go() {
@@ -42,14 +43,15 @@ Race.register(6, function () {
       inp.classList.toggle("ok", ok); inp.classList.toggle("no", !ok && inp.value !== ""); if (!ok) all = false;
     });
     var pok = Race.norm($("#partnerCode").value) === Race.norm(atob(C.boardingCode));
-    if (all && !pok) { Race.sfx("no"); msg.className = "msg no"; msg.textContent = "All five fragments are right! Now get the takeoff clearance from your partner in the tower."; return; }
-    if (all) { msg.textContent = ""; Race.finish(); reveal(); }
+    if (all && !pok) { Race.sfx("no"); msg.className = "msg no"; msg.textContent = "All five fragments are right! Now read your teammate\'s takeoff clearance card."; return; }
+    if (all) { msg.textContent = ""; Race.state().planOk = 1; Race.save(); scanPass(); }
     else {
       Race.sfx("no"); msg.className = "msg no";
       msg.textContent = "Not yet. Green ones are right. Check your Mission Log: the fragments go in the order you found them.";
       var p = $("#finalePuzzle"); p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake");
     }
   }
+  function scanPass() { RBFly.boarding(Race.state(), function () { Race.finish(); reveal(); }); }
   $("#finalBtn").addEventListener("click", go);
-  if (Race.state().finale) reveal();
+  if (Race.state().finale) reveal(); else if (Race.state().planOk) scanPass();
 });

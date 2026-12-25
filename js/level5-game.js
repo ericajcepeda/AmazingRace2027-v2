@@ -71,7 +71,9 @@
       if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") { e.preventDefault(); action(); }
     });
 
-    function px(x, y, w, h, c) { cx.fillStyle = c; cx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+    /* light mode flies by day; dark mode keeps the night cave */
+    var day = false, DAY = { "#4a3a86": "#5b8c3a", "#5d4aa3": "#72a84a", "#3a2c6e": "#3f6b2a", "#7a66c8": "#8fc257", "#2a1b4a": "#c79a5b", "#8d6bd6": "#4b2e83", "#b69cff": "#6a46b0" };
+    function px(x, y, w, h, c) { cx.fillStyle = (day && DAY[c]) || c; cx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
     function bat(x, y, up, flicker) {
       if (flicker) return;
       var u = 3;
@@ -93,17 +95,23 @@
     }
     function draw() {
       // sky bands
-      var bands = ["#1a0f3a", "#201046", "#27134f", "#2f1659", "#391a66", "#451d72", "#52227b"];
+      day = document.documentElement.classList.contains("light");
+      var bands = day ? ["#4fa8ef", "#62b4f2", "#76c0f4", "#8acbf6", "#a0d6f8", "#b8e2fa", "#d3effc"] : ["#1a0f3a", "#201046", "#27134f", "#2f1659", "#391a66", "#451d72", "#52227b"];
       for (var b = 0; b < bands.length; b++) px(0, b * ((H - GROUND) / bands.length), W, (H - GROUND) / bands.length + 1, bands[b]);
+      if (day) {
+        cx.fillStyle = "#ffd23f"; cx.beginPath(); cx.arc(292, 86, 26, 0, 7); cx.fill();
+        [[40, 110], [190, 190], [90, 320]].forEach(function (c, i) { var x = (c[0] - sim.t * 0.3 * (i + 1) % (W + 90) + W + 90) % (W + 90) - 60; px(x, c[1], 60, 16, "#fff"); px(x + 12, c[1] - 10, 30, 10, "#fff"); });
+      } else {
       stars.forEach(function (s) { var a = .45 + .55 * Math.abs(Math.sin(sim.t / 40 + s.p)); cx.globalAlpha = a; px(s.x, s.y, s.s, s.s, "#fff"); }); cx.globalAlpha = 1;
       cx.fillStyle = "#ffd98a"; cx.beginPath(); cx.arc(292, 86, 24, 0, 7); cx.fill(); cx.fillStyle = "#27134f"; cx.beginPath(); cx.arc(302, 80, 22, 0, 7); cx.fill();
+      }
       // cave rocks
       sim.pipes.forEach(function (p) {
         var top = p.c - P.gap / 2, bot = p.c + P.gap / 2;
         rock(p.x, -4, P.pipeW, top + 4, true); rock(p.x, bot, P.pipeW, H - GROUND - bot, false);
       });
       // floor
-      px(0, H - GROUND, W, GROUND, "#2a1b4a"); px(0, H - GROUND, W, 5, "#ff8fd0");
+      px(0, H - GROUND, W, GROUND, "#2a1b4a"); px(0, H - GROUND, W, 5, day ? "#4fae3c" : "#ff8fd0");
       var off = (sim.t * P.speed) % 24; for (var f = -24; f < W + 24; f += 24) px(f - off, H - GROUND + 14, 12, 4, "#3a2c6e");
       // bat
       bat(BX, sim.y, sim.vy < 0 || (sim.t % 20 < 10 && sim.state === "ready"), sim.inv > 0 && (sim.t % 8 < 4));
@@ -113,7 +121,7 @@
       cx.textAlign = "left"; cx.font = "22px sans-serif";
       var hearts = ""; for (var h = 0; h < P.shields; h++) hearts += h < sim.shields ? "💜" : "🖤"; cx.fillText(hearts, 10, H - 10);
       cx.textAlign = "center";
-      if (sim.state === "ready") { cx.font = "bold 22px ui-monospace, monospace"; cx.fillStyle = "#fff"; cx.fillText("TAP / SPACE TO FLAP", W / 2, H / 2 + 70); cx.font = "15px ui-monospace, monospace"; cx.fillStyle = "#ffc2e6"; cx.fillText("fly through " + target + " gaps · 💜 = shields", W / 2, H / 2 + 98); }
+      if (sim.state === "ready") { cx.font = "bold 22px ui-monospace, monospace"; cx.fillStyle = day ? "#14246b" : "#fff"; cx.fillText("TAP / SPACE TO FLAP", W / 2, H / 2 + 70); cx.font = "15px ui-monospace, monospace"; cx.fillStyle = day ? "#14246b" : "#ffc2e6"; cx.fillText("fly through " + target + " gaps · 💜 = shields", W / 2, H / 2 + 98); }
       if (sim.state === "over") { px(30, H / 2 - 70, W - 60, 130, "#150d2bee"); cx.font = "bold 26px ui-monospace, monospace"; cx.fillStyle = "#ff8fd0"; cx.fillText("Oh no! Out of shields", W / 2, H / 2 - 28); cx.fillStyle = "#fff"; cx.font = "18px ui-monospace, monospace"; cx.fillText("You cleared " + sim.score + " gap" + (sim.score === 1 ? "" : "s"), W / 2, H / 2 + 4); cx.fillStyle = "#7ef0d0"; cx.fillText("tap to try again", W / 2, H / 2 + 38); }
       if (sim.state === "won") { px(24, H / 2 - 70, W - 48, 130, "#150d2bee"); cx.font = "bold 28px ui-monospace, monospace"; cx.fillStyle = "#7ef0d0"; cx.fillText("✨ Calibrated! ✨", W / 2, H / 2 - 18); cx.fillStyle = "#fff"; cx.font = "17px ui-monospace, monospace"; cx.fillText("R.B. knows the route.", W / 2, H / 2 + 20); }
     }

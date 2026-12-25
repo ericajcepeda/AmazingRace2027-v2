@@ -30,7 +30,8 @@
     else if (k === "takeoff") { for (var j = 0; j < 30; j++) tone(70 + j * 11, j * .07, .16, .05, "sawtooth"); }
     else { tone(988, 0, .09, .06, "square"); tone(1319, .07, .12, .06, "square"); }
   }
-  window.Race = { sfx: sfx, name: function () { return ""; }, ctx: ctx };   // used by the decoy buttons
+  function who() { return S.name || "racer"; }
+  window.Race = { sfx: sfx, name: who, ctx: ctx };   // used by the decoy buttons
   function msgEl(m) {
     var el = document.createElement("div"); el.className = "notif sms";
     el.innerHTML = '<div class="avatar emoji"><span>📢</span></div><div class="nbody"><div class="ntop"><b></b><span>airport PA</span></div><div class="ntext"></div></div>';
@@ -64,24 +65,25 @@
   function render() {
     ["s0", "s1", "s2", "s3", "s4", "gate"].forEach(function (id) { $("#" + id).hidden = id !== SCREEN[S.step]; });
     $("#fill").style.width = Math.max(3, S.step / 7 * 100) + "%";
-    $("#barTeam").textContent = "Team " + S.team;
+    $("#barTeam").textContent = who() + " · Team " + S.team;
+    document.querySelectorAll(".pname").forEach(function (n) { n.textContent = who(); });
     var c = CARDS[S.step];
-    if (c) { $("#gateTag").textContent = c[0]; $("#gateText").innerHTML = "Find the <b>" + c[0] + "</b> card in the room and type its code. Walk, don't talk!"; $("#cardIn").value = ""; $("#cardMsg").textContent = ""; }
+    if (c) { $("#gateTag").textContent = c[0]; $("#gateText").innerHTML = "Find the <b>" + c[0] + "</b> card in the room and type its code. Walk, don't talk!"; $("#gateText").insertBefore(document.createTextNode(who() + ": "), $("#gateText").firstChild); $("#cardIn").value = ""; $("#cardMsg").textContent = ""; }
     if (S.step === 7) { stow(true); $("#boardLink").hidden = !RBSync.on; }
     scrollTo(0, 0);
   }
   var SAY = {
-    1: "E-echo here… my memory is scrambled, and so is the baggage scanner. Team {T}, clear those bags before RB {T} can leave.",
-    3: "ECHO: the departure board caught my glitch too. Your partner is working on my memory in the lab. Fix that board!",
-    5: "ECHO: last system! Rebuild the tower page so I can guide R.B. out.",
-    7: "RB {T} has a runway. Now your partner needs your clearance and the flight plan. Outstanding work, controller."
+    1: "E-echo here, {N}… my memory is scrambled, and so is the baggage scanner. Team {T}, clear those bags before RB {T} can leave.",
+    3: "ECHO: {N}, the departure board caught my glitch too. Your partner is working on my memory in the lab. Fix that board!",
+    5: "ECHO: last system, {N}! Rebuild the tower page so I can guide R.B. out.",
+    7: "RB {T} has a runway. Now your partner needs your clearance and the flight plan. Outstanding work, {N}."
   };
   function go(n) {
     S.step = n; save(); render(); sfx("win");
-    if (SAY[n]) setTimeout(function () { pa(SAY[n].replace(/\{T\}/g, S.team)); }, 900);
+    if (SAY[n]) setTimeout(function () { pa(SAY[n].replace(/\{T\}/g, S.team).replace(/\{N\}/g, who())); }, 900);
     if (n === 7) { $("#plane").classList.add("go"); sfx("takeoff"); }
   }
-  $("#startBtn").onclick = function () { ctx(); go(1); };
+  $("#startBtn").onclick = function () { ctx(); S.name = $("#ffName").value.replace(/[<>]/g, "").trim().slice(0, 24); go(1); };
   $("#cardForm").onsubmit = function (e) {
     e.preventDefault(); ctx();
     if (window.RBU.hn($("#cardIn").value) === C.ffCardHashes[CARDS[S.step][1]]) go(S.step + 1);
@@ -102,11 +104,11 @@
       b.onclick = function () {
         if (held) return; ctx(); held = true;
         if (i === B.bad) {
-          b.classList.add("good"); sfx(); $("#bagMsg").className = "msg ok"; $("#bagMsg").textContent = "✓ " + B.why;
+          b.classList.add("good"); sfx(); $("#bagMsg").className = "msg ok"; $("#bagMsg").textContent = "✓ Nice, " + who() + ". " + B.why;
           setTimeout(function () { held = false; $("#bagMsg").textContent = ""; if (S.step !== 1) return; if (++bag < BAGS.length) drawBag(); else go(2); }, 1800);
         } else {
           var s = 10; b.classList.add("bad"); sfx("no");
-          (function tick() { $("#hold").textContent = s ? "🛑 TSA hold: " + s + "s. Reread the manual." : ""; if (!s--) { held = false; b.classList.remove("bad"); return; } setTimeout(tick, 1000); })();
+          (function tick() { $("#hold").textContent = s ? "🛑 Security hold: " + s + "s. Reread the manual, " + who() + "." : ""; if (!s--) { held = false; b.classList.remove("bad"); return; } setTimeout(tick, 1000); })();
         }
       };
     });
@@ -146,8 +148,10 @@
   /* ---------- 3: control tower ---------- */
   var GOOD = ["<!DOCTYPE html>", "<html>", "<head>", "<title>Control Tower</title>", "<style> h1 { color: gold; } </style>", "</head>", "<body>", "<h1>Control Tower</h1>", "<button>Clear for takeoff</button>", "</body>", "</html>"];
   var items = GOOD.map(function (t, i) { return { id: "L" + i, text: t }; });
+  var TIPS = ["Tells the browser this is an HTML page.", "Opens the whole page. Everything else lives inside it.", "Opens the behind-the-scenes section: tab title and styles.", "Names the browser tab.", "A style rule that paints the main heading gold.", "Closes the behind-the-scenes section.", "Opens the part visitors can see.", "The big main heading on the page.", "A button people can click.", "Closes the part visitors can see.", "Closes the whole page."];
   var expected = GOOD.map(function (t, i) { return (i === 3 || i === 4) ? ["L3", "L4"] : ["L" + i]; });
   var ord = DnD.ordering({ pool: $("#ffOrdPool"), slots: $("#ffSlots"), items: items, expected: expected, msg: $("#ffOrdMsg") });
+  $("#ffOrdPool").querySelectorAll(".chip").forEach(function (c) { c.dataset.tip = TIPS[GOOD.indexOf(c.textContent)]; });
   /* live preview: draws only what a well-built page would show, so mistakes are visible */
   function preview() {
     var lines = Array.prototype.map.call($("#ffSlots").querySelectorAll(".slot"), function (s) { var c = s.querySelector(".chip"); return c ? c.textContent : ""; });
