@@ -49,6 +49,7 @@
     <button id="beginBtn" disabled>Start the flight ✦</button>
   </div>
   <div class="msg" id="beginMsg"></div>
+  <p class="hintline">👥 Two partners, two computers: pick the <b>same team number</b>. One takes the 🚫 <b>Roadblock</b>, the other the ⏩ <b>Fast Forward</b>. After that, no talking until the end!</p>
 </section>
 
 <!-- ============ LEVEL 1 : CHAT ============ -->
@@ -201,6 +202,7 @@
   <p class="story">All five systems are back online. Open your <b>Mission Log</b> and type your Flight Fragments in the order you found them. When the plan is whole, the Riverbat will show you where to land.</p>
   <div class="puzzle" id="finalePuzzle">
     <div class="slotrow" id="fragSlots"></div>
+    <div class="q"><label for="partnerCode">✈️ Your partner's boarding code (you may talk now!)</label><input type="text" id="partnerCode" autocomplete="off" spellcheck="false" maxlength="20" placeholder="Boarding code"></div>
     <div class="row"><button id="finalBtn">Rebuild the flight plan ✦</button></div>
     <div class="msg" id="finalMsg"></div>
   </div>
@@ -256,7 +258,9 @@
 <script src="js/util.js"></script>
 <script src="js/config.js"></script>
 <script src="js/messages.js"></script>
+<script src="js/sync.js"></script>
 <script src="js/app.js"></script>
+<script src="js/paths.js"></script>
 <script src="js/dnd.js"></script>
 <script src="js/level1-chat.js"></script>
 <script src="js/level2-data.js"></script>
