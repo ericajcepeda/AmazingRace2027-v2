@@ -1,29 +1,49 @@
+:root{--bg1:#2b1a5c;--bg2:#07050f;--panel:#0d0a1f;--ink:#f7f2ff;--soft:#b9a9e8;--chip:#231a47}
+html.light{--bg1:#e9dcff;--bg2:#f7f3ff;--panel:#fff;--ink:#22134a;--soft:#5d4a8f;--chip:#efe8ff}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 50% 0,#33205f,#0b0816 70%);color:#f7f2ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-#done{display:flex;align-items:center;gap:16px;background:#19a85b;color:#fff;padding:12px 22px}
+body{margin:0;background:radial-gradient(circle at 50% 0,var(--bg1),var(--bg2) 70%);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+#done{display:flex;align-items:center;gap:16px;background:#19a85b;color:#fff;padding:10px 22px}
 #done.wait{background:#a3541a}
-#done .tick{font-size:44px;font-weight:900;line-height:1}
-#done b{display:block;font-size:clamp(22px,4vw,40px);letter-spacing:.06em}
+#done .tick{font-size:40px;font-weight:900;line-height:1}
+#done b{display:block;font-size:clamp(20px,3.4vw,34px);letter-spacing:.06em}
 #done div{flex:1}
-#done a{color:#fff;font-size:13px}
-.seatback{max-width:760px;margin:16px auto;background:#120c26;border:12px solid #2b2b36;border-radius:34px;padding:16px;box-shadow:0 20px 60px #000a}
-.air{margin:0 0 14px;text-align:center;font:600 12px monospace;letter-spacing:.08em;color:#c9b6ff;text-transform:uppercase}
-#home{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-#home[hidden]{display:none}
-#home button{background:none;border:0;color:inherit;font:600 13px system-ui,sans-serif;cursor:pointer;padding:0}
-#home i{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:24%;font-style:normal;font-size:clamp(30px,7vw,58px);margin-bottom:6px;transition:transform .15s}
-#home button:hover i,#home button:focus-visible i{transform:scale(1.07)}
+#done a,#done button{color:#fff;font-size:13px;background:none;border:1px solid #fff8;border-radius:16px;padding:5px 12px;cursor:pointer;text-decoration:none}
+.seatback{max-width:900px;margin:16px auto;background:var(--panel);border:14px solid #17181f;border-radius:34px;padding:0 18px 18px;box-shadow:0 0 0 2px #4a4c5a,0 24px 70px #000b;overflow:hidden}
+.status{display:flex;justify-content:space-between;gap:10px;margin:0 -18px 14px;padding:9px 20px;background:linear-gradient(90deg,#3b146b,#1d5fae);color:#fff;font:700 12px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+.hello{font-size:22px;margin:4px 0 14px}
+#apps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#apps button{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;min-height:150px;border:0;border-radius:16px;padding:12px;color:#fff;font:inherit;cursor:pointer;box-shadow:inset 0 1px 0 #fff5,0 8px 18px #0005;transition:transform .18s,box-shadow .18s}
+#apps button.wide{grid-column:span 2}
+#apps button i{position:absolute;right:-6px;top:2px;font-style:normal;font-size:82px;line-height:1.1;filter:drop-shadow(0 8px 10px #0007);transition:transform .18s}
+#apps button b{font-size:17px;text-shadow:0 2px 6px #000a;position:relative}
+#apps button small{font-size:12px;opacity:.9;text-shadow:0 1px 4px #000a;position:relative}
+#apps button:hover,#apps button:focus-visible{transform:translateY(-4px);box-shadow:inset 0 0 0 2px #fff,0 14px 26px #0007}
+#apps button:hover i{transform:scale(1.12) rotate(-6deg)}
+.end{text-align:center;margin:16px 0 0}
 .apphead{display:flex;align-items:center;gap:12px}
-.apphead h2{flex:1;margin:0;font-size:19px}
-#score{font:700 16px monospace;color:#ffd98a}
-button.b,#homeBtn{background:#ffd98a;color:#22134a;border:0;border-radius:20px;padding:8px 16px;font-weight:700;cursor:pointer}
-#how{margin:8px 0;color:#c9b6ff;font-size:14px}
+.apphead h2{flex:1;margin:0;font-size:20px}
+#score{font:700 16px ui-monospace,monospace;color:var(--soft)}
+button.b,#homeBtn,#thanksBtn,#thanksBack{background:#ffd98a;color:#22134a;border:0;border-radius:20px;padding:8px 16px;font-weight:700;cursor:pointer}
+button.b.on{outline:3px solid #7a3fb8}
+button.b:disabled{opacity:.6}
+#how{margin:8px 0;color:var(--soft);font-size:14px}
 #stage{text-align:center}
 #stage canvas,#stage video.cam,#stage img{width:100%;max-width:640px;border-radius:14px;display:block;margin:0 auto;background:#000;touch-action:none}
-#stage iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px}
-.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#stage canvas.tall{max-width:360px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;align-items:center}
 .match{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:420px;margin:0 auto}
-.match button{aspect-ratio:1;border:2px solid transparent;border-radius:10px;background:#261a4a;font-size:clamp(20px,5vw,34px);cursor:pointer;padding:0}
-.match button.sel{border-color:#ffd98a;background:#4a3590}
-@media(max-width:520px){#home{grid-template-columns:repeat(3,1fr)}.seatback{margin:8px;border-width:8px}}
-#stage [hidden]{display:none!important}
+.match button{aspect-ratio:1;border:2px solid transparent;border-radius:10px;background:var(--chip);font-size:clamp(20px,5vw,34px);cursor:pointer;padding:0}
+.match button.sel{border-color:#ffb000;background:#7a5bd0}
+.camwrap{position:relative;max-width:640px;margin:0 auto}
+.camwrap video{transform:scaleX(-1)}
+.camwrap b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:130px;color:#fff;text-shadow:0 0 24px #000}
+.tv{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
+.tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.tv .shield{position:absolute;inset:0;cursor:pointer}
+.tv .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:linear-gradient(135deg,#2a0a52,#4d1979);color:#fff;font-size:24px;font-weight:700;cursor:pointer}
+#thanks{position:fixed;inset:0;z-index:50;background:#0b0816;display:flex;align-items:center;justify-content:center;padding:16px}
+#thanks .card{width:min(720px,100%);text-align:center;background:linear-gradient(#14386e,#6fb4ea);color:#fff;border:16px solid #1b1e26;border-radius:30px;padding:36px 20px}
+#thanks .card div{font-size:90px;margin:14px 0}
+#thanks button{opacity:.7}
+@media(max-width:620px){#apps{grid-template-columns:repeat(2,1fr)}.seatback{margin:8px;border-width:8px}}
