@@ -184,6 +184,10 @@
     $("#hubCode").value = "";
   };
   $("#hubSkip").onclick = function () { if (S.step < 7) go(S.step + 1); $("#hub").hidden = true; };
+  $("#hubNext").onclick = function () {
+    try { localStorage.removeItem(KEY); localStorage.removeItem("rb26_ai_bat_state_v1"); } catch (e) {}
+    location.href = "index.html";
+  };
   $("#hubReset").onclick = function () {
     if (!confirm("Erase this team's progress?")) return;
     try { localStorage.removeItem(KEY); } catch (e) {}

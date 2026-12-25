@@ -358,6 +358,11 @@
       var b = $("#hubDone"); if (!doneArm) { doneArm = 1; b.textContent = "Tap again to confirm"; setTimeout(function () { doneArm = 0; b.textContent = "🎉 Show the success screen"; }, 3500); return; }
       allDone(); S.finale = true; S.finishedAt = Date.now(); S.skipped = true; save(); hubReload("finale");
     });
+    /* staggered starts: wipe this computer for the next pair, leaving the finished team on the board */
+    $("#hubNext").addEventListener("click", function () {
+      try { localStorage.removeItem(KEY); localStorage.removeItem("rb26_ff_state_v1"); sessionStorage.removeItem("rb_scroll"); } catch (e) {}
+      location.href = "index.html";
+    });
     $("#hubReset").addEventListener("click", function () {
       var b = $("#hubReset"); if (!resetArm) { resetArm = 1; b.textContent = "Tap again to erase this team's progress"; setTimeout(function () { resetArm = 0; b.textContent = "♻ Reset this team"; }, 3500); return; }
       try { localStorage.removeItem(KEY); sessionStorage.removeItem("rb_scroll"); } catch (e) {}

@@ -16,7 +16,12 @@
     team: function (n) { return req("GET", "/" + n); },
     /* Firebase may answer with an object or an array when keys are small numbers */
     all: function () { return req("GET", "").then(function (d) { var o = {}; for (var k in d || {}) if (d[k]) o[k] = d[k]; return o; }); },
-    claim: function (n, role) { return req("PUT", "/" + n + "/aRole", role); },
+    claim: function (n, role) {
+      return req("PUT", "/" + n + "/aRole", role).then(function (v) {
+        req("PUT", "/" + n + "/start", Date.now()).catch(function () {}); /* departure time on the board */
+        return v;
+      });
+    },
     report: function (n, who, data) {
       if (!base) return;
       var key = n + who, j = JSON.stringify(data);
