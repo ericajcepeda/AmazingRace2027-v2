@@ -26,7 +26,10 @@
     if (!S || typeof S !== "object") S = { team: 0, started: false, startedAt: 0, unlocked: 0, solved: [0, 0, 0, 0, 0], finale: false, name: "", inbox: [], unread: 0, stamps: {}, sent: {} };
     try { muted = localStorage.getItem("rb26_muted") === "1"; } catch (e) {}
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    if (window.RBSync && S.team && S.started) RBSync.report(S.team, "rb", { level: Math.min(S.unlocked, 6), done: !!S.finale });
+  }
   function frag(n) { return atob(C.fragments[n - 1]); }
   function solvedCount() { return S.solved.reduce(function (a, b) { return a + b; }, 0); }
 
@@ -357,7 +360,9 @@
     });
     $("#hubReset").addEventListener("click", function () {
       var b = $("#hubReset"); if (!resetArm) { resetArm = 1; b.textContent = "Tap again to erase this team's progress"; setTimeout(function () { resetArm = 0; b.textContent = "♻ Reset this team"; }, 3500); return; }
-      try { localStorage.removeItem(KEY); sessionStorage.removeItem("rb_scroll"); } catch (e) {} location.reload();
+      try { localStorage.removeItem(KEY); sessionStorage.removeItem("rb_scroll"); } catch (e) {}
+      var go = function () { location.reload(); };
+      if (window.RBSync && S.team) RBSync.reset(S.team).then(go, go); else go();
     });
   }
   function restoreScroll() {
@@ -378,8 +383,11 @@
     function gateBegin() { $("#beginBtn").disabled = !sel.value; }
     $("#teamSel").addEventListener("change", gateBegin);
     $("#beginBtn").addEventListener("click", function () {
-      ctx(); S.team = +sel.value; S.started = true; S.startedAt = Date.now(); S.unlocked = 1; save();
+      ctx(); var team = +sel.value;
+      RBPath.choose(team, function () {
+      S.team = team; S.started = true; S.startedAt = Date.now(); S.unlocked = 1; save();
       sfx("win"); confetti(false); lockIntro(); refreshBar(); showLevel(1, true); stamp("u1"); sendOnce("welcome", M.welcome, (M.welcome && M.welcome.delay) || 14); startNudges();
+      });
     });
     function themeLabel() { $("#themeBtn").textContent = document.documentElement.classList.contains("light") ? "🌙 Dark mode" : "☀️ Light mode"; }
     themeLabel();

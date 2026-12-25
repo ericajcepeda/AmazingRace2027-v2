@@ -52,6 +52,8 @@
     { sel: "#pq1 button", label: "🔑 Show me the answer", key: "answers" },
     { sel: "form.gate button[type=submit]", label: "🗑 Delete other teams' progress", key: "del" },
     { sel: "#level5 .keys", label: "🎮 Give me 27 points", key: "skipLevel" },
+    { sel: "#ffOrdCheck", label: "🛫 Skip the line", key: "skipEnd" },
+    { sel: "#ffSortCheck", label: "⏭ Skip this repair", key: "skipLevel" },
     { sel: "#finalBtn", label: "🏁 Just show me the next stop", key: "skipEnd" }
   ];
   var modal;

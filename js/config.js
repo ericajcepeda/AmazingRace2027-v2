@@ -15,6 +15,12 @@ window.RACE = {
     "https://resource.myaiart.io/myaiart/generated/image/146959f44cd144f8890ae9625a7205fd.jpg",
     "https://creator.nightcafe.studio/jobs/yCNygTsVLAEsg9loLLqU/yCNygTsVLAEsg9loLLqU--1--12c4j_1.5x-clty-upscale-t5ecc.jpg"
   ],
+  // ---- ROADBLOCK / FAST FORWARD ----
+  // Paste your Firebase Realtime Database URL here (see SETUP.md). Empty = no live board; Partner B picks by hand.
+  firebaseUrl: "",
+  boardingCode: "Q0xFQVJTS0lFUw==",     // Fast Forward player's boarding code (scrambled)
+  ffCardHashes: [4311150672300023,4695809803422197,4532868875552363],   // airport card codes (scrambled)
+
   // Level 5 — how many gaps the Riverbat must clear
   gameTarget: 27,
 

@@ -43,7 +43,7 @@
       var old = slot.querySelector(".chip"); if (old && old !== c) toPool(old);
       slot.appendChild(c); clearMarks(slotsEl); slotsEl.querySelectorAll(".slot").forEach(function (s) { s.classList.remove("bad"); });
     }
-    items.forEach(function (it, i) {
+    opts.expected.forEach(function (x, i) {
       var s = document.createElement("div"); s.className = "slot"; slotsEl.appendChild(s); slots.push(s);
       zone(s, function (c) { put(c, s); });
     });

@@ -41,6 +41,8 @@ Race.register(6, function () {
       var ok = Race.norm(inp.value) === Race.norm(Race.frag(i + 1));
       inp.classList.toggle("ok", ok); inp.classList.toggle("no", !ok && inp.value !== ""); if (!ok) all = false;
     });
+    var pok = Race.norm($("#partnerCode").value) === Race.norm(atob(C.boardingCode));
+    if (all && !pok) { Race.sfx("no"); msg.className = "msg no"; msg.textContent = "All five fragments are right! Now get the boarding code from your Fast Forward partner."; return; }
     if (all) { msg.textContent = ""; Race.finish(); reveal(); }
     else {
       Race.sfx("no"); msg.className = "msg no";
