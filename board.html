@@ -33,9 +33,17 @@ main{max-width:1300px}
     <div class="empty" id="empty">Waiting for the first flight to check in…</div>
   </div>
   <p class="foot">Mission Control · <span id="count"></span> <span id="conn" class="msg no"></span></p>
-  <p style="margin-top:20px"><button class="ghost small" id="music">🎵 Facilitator: play music</button> <button class="ghost small" id="clear">Facilitator: clear the board</button></p>
-  <div id="player"></div>
 </main>
+<button id="hubBtn" title="Facilitator hub" aria-label="Facilitator hub">⚙</button>
+<div id="hub" hidden role="dialog" aria-label="Facilitator hub"><div class="hub-card">
+  <div class="row" style="justify-content:space-between"><h3 style="margin:0">⚙ Facilitator Hub</h3><button class="ghost small" id="hubClose" type="button">Close</button></div>
+  <form id="hubLogin" autocomplete="off" class="row"><input type="password" id="hubCode" placeholder="Hub code" autocomplete="off"><button>Unlock</button></form>
+  <div class="msg" id="hubMsg"></div>
+  <div id="hubPanel" hidden>
+    <div class="row"><button type="button" id="music">🎵 Play music</button> <button type="button" class="ghost" id="clear">Clear the board</button></div>
+    <div id="player"></div>
+  </div>
+</div></div>
 <svg id="jet" viewBox="0 0 16 16" aria-hidden="true"></svg>
 <script src="js/util.js"></script><script src="js/config.js"></script><script src="js/sync.js"></script>
 <script>
@@ -81,15 +89,23 @@ main{max-width:1300px}
     RBSync.all().then(function (d) { $("#conn").textContent = ""; draw(d); }, function () { $("#conn").textContent = "Connection lost, retrying…"; })
       .then(function () { setTimeout(poll, 3000); });
   }
+  /* facilitator hub: hidden behind the gear, opened with the hub code; closing it leaves the music playing */
+  $("#hubBtn").onclick = function () { $("#hub").hidden = false; };
+  $("#hubClose").onclick = function () { $("#hub").hidden = true; };
+  $("#hubLogin").onsubmit = function (e) {
+    e.preventDefault();
+    if (window.RBU.hn($("#hubCode").value) !== window.RACE.hubHash) { $("#hubMsg").className = "msg no"; $("#hubMsg").textContent = "Wrong code."; return; }
+    $("#hubCode").value = ""; $("#hubMsg").textContent = ""; $("#hubLogin").hidden = true; $("#hubPanel").hidden = false;
+  };
+  var armed = 0;
   $("#clear").onclick = function () {
-    if (window.RBU.hn(prompt("Hub code") || "") !== window.RACE.hubHash) return;
+    var btn = $("#clear");
+    if (!armed) { armed = 1; btn.textContent = "Tap again to clear"; setTimeout(function () { armed = 0; btn.textContent = "Clear the board"; }, 3500); return; }
     Object.keys(prev).forEach(function (k) { RBSync.reset(k); });
   };
-  /* facilitator music: plays only after the hub code */
   $("#music").onclick = function () {
     var box = $("#player"), btn = $("#music");
-    if (box.firstChild) { box.textContent = ""; btn.textContent = "🎵 Facilitator: play music"; return; }
-    if (window.RBU.hn(prompt("Hub code") || "") !== window.RACE.hubHash) return;
+    if (box.firstChild) { box.textContent = ""; btn.textContent = "🎵 Play music"; return; }
     var f = document.createElement("iframe"); f.title = "Race music"; f.allow = "autoplay; encrypted-media"; f.referrerPolicy = "strict-origin-when-cross-origin";
     f.src = "https://www.youtube.com/embed/HKwoMcO4nbE?autoplay=1&loop=1&playlist=HKwoMcO4nbE";
     box.appendChild(f); btn.textContent = "⏹ Stop music";

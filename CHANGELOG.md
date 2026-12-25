@@ -2,6 +2,13 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.9.0] - 2026-12-25
+### Changed
+- Departure board music and clear buttons now sit behind a small gear and the hub code.
+
+### Removed
+- Departure board link on the Fast Forward finish screen.
+
 ## [2.8.0] - 2026-12-25
 ### Added
 - Departure board: facilitator music button (hub code) and an 8-bit airplane flying around the screen.
