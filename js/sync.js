@@ -1,4 +1,4 @@
-/* Shared team progress through Firebase's REST API. Only team numbers and progress are stored, never names.
+/* Shared team progress through Firebase's REST API. Team numbers, progress and any photo a student chooses to send are stored, never names.
    With no firebaseUrl in config.js everything still runs; there is just no live board. */
 (function () {
   var base = String((window.RACE || {}).firebaseUrl || "").replace(/\/+$/, "");
@@ -30,6 +30,26 @@
     },
     /* facilitator override: marks a team finished on the board, whatever its computers report */
     mark: function (n, on) { return req(on ? "PUT" : "DELETE", "/" + n + "/done", on ? true : undefined); },
+    photo: function (n, data) { return data ? req("PUT", "/" + n + "/photo", data) : req("DELETE", "/" + n + "/photo"); },
+    /* live stream: Firebase sends everything once, then only what changes, so photos aren't downloaded over and over */
+    watch: function (draw, status) {
+      var all = {}, es = new EventSource(base + "/race2027/teams.json");
+      function set(path, val) {
+        var keys = path.split("/").filter(Boolean), o = all;
+        if (!keys.length) { all = {}; for (var k in val || {}) if (val[k]) all[k] = val[k]; return; }
+        for (var i = 0; i < keys.length - 1; i++) o = o[keys[i]] || (o[keys[i]] = {});
+        var last = keys[keys.length - 1];
+        if (val === null) delete o[last]; else o[last] = val;
+        if (keys.length > 1 && all[keys[0]] && !Object.keys(all[keys[0]]).length) delete all[keys[0]];
+      }
+      function on(e) {
+        var m = JSON.parse(e.data); if (!m) return;
+        if (e.type === "put") set(m.path, m.data); else for (var k in m.data) set(m.path + "/" + k, m.data[k]);
+        status(true); draw(all);
+      }
+      es.addEventListener("put", on); es.addEventListener("patch", on);
+      es.onerror = function () { status(false); };
+    },
     reset: function (n) { last = {}; return base ? req("DELETE", "/" + n) : Promise.resolve(); }
   };
 })();
