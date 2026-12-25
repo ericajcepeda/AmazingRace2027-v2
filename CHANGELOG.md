@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to The Amazing Race: Riverbat Edition. Newest first.
+
+## [2.1.0] - 2026-12-24
+### Added
+- Choose-your-path after team selection: Partner A picks Roadblock or Fast Forward, Partner B gets the other.
+- Fast Forward airport path (`fastforward.html`): Baggage Scan, Departure Board repair and Control Tower rebuild, with airport station cards between stops.
+- Mission Control departure board (`board.html`) showing live team progress through Firebase (setup in `SETUP.md`).
+- Boarding code: the Fast Forward partner's code is required on the Roadblock's final screen.
+
+### Changed
+- Facilitator "reset" also clears that team from the live board.
+
+## [2.0.0] - 2026-12
+Student Life feedback.
+### Added
+- Download button saves the flight log spreadsheet to the student's computer.
+
+### Changed
+- 24 teams in the dropdown.
+- Level 1: harder department question and a harder prompt builder that no longer matches the example.
+- Level 3 now ends after Stage 3.
+- Success screen shows Hays Campus.
+
+### Removed
+- Level 3 Stage 4 (Debug the Page) and Stage 5 (Rebuild the skeleton). Both ideas return in Fast Forward in 2.1.0.
+
+### Fixed
+- The third box in the prompt builder was cut off.
