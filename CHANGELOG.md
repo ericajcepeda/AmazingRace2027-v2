@@ -2,6 +2,16 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.6.0] - 2026-12-25
+### Added
+- Faint moving wave behind Level 1.
+- Photo of the Chancellor after the last ECHO question.
+- Sample web page beside the Level 3 wireframe that highlights each part on hover or tap.
+- The AI image step uses your own pictures when img/rb1.jpg, rb2.jpg and rb3.jpg exist.
+
+### Changed
+- Nick M.'s photo now follows the Bachelor of Applied Science answer.
+
 ## [2.5.1] - 2026-12-25
 ### Changed
 - Removed the clock and the departure time column from the board. Teams are still listed in the order they started.

@@ -111,6 +111,8 @@
     <div class="stage locked" id="wf">
       <h3>Stage 2 · Sketch the wireframe</h3>
       <p>Before anyone writes code, designers draw a <b>wireframe</b>: gray boxes that show where everything goes. Here's the wireframe for Mission Control. Match each piece of HTML to the box it builds. (Drag, or tap a piece then tap a box.)</p>
+      <p class="hintline">👆 Point at (or tap) a box to see where it lands on a real page.</p>
+      <div class="wirewrap">
       <div class="wire" aria-label="Wireframe of the Mission Control page">
         <div class="wb a"><b>A</b> thin strip across the very top</div>
         <div class="wb b"><b>B</b> row of links under it</div>
@@ -118,6 +120,15 @@
         <div class="wb d"><b>D</b> bulleted list of facts</div>
         <div class="wb e"><b>E</b> tappable control</div>
         <div class="wb f"><b>F</b> strip at the very bottom</div>
+      </div>
+      <div class="mock" aria-label="Sample Mission Control web page">
+        <div class="mz m-a" data-z="a">🦇 Mission Control</div>
+        <div class="mz m-b" data-z="b"><u>Home</u> <u>Flights</u> <u>Crew</u></div>
+        <div class="mz m-c" data-z="c"><img src="bat.png" alt=""></div>
+        <ul class="mz m-d" data-z="d"><li>Bats use echolocation</li><li>Some bats migrate far</li><li>R.B. is the best</li></ul>
+        <div class="mz m-e" data-z="e"><span>Wake the bat</span></div>
+        <div class="mz m-f" data-z="f">© 2026 Riverbats</div>
+      </div>
       </div>
       <div class="pool dz" id="wirePool"></div>
       <div class="buckets" id="wireBuckets"></div>
@@ -269,6 +280,7 @@
 <script src="js/level4-python.js"></script>
 <script src="js/level5-game.js"></script>
 <script src="js/finale.js"></script>
+<script src="js/fx.js"></script>
 <script src="js/curio.js"></script>
 <script>Race.boot();</script>
 <div id="loadError" style="display:none;position:fixed;inset:0;z-index:9999;background:#fff;color:#222;font:18px/1.5 system-ui,Arial,sans-serif;padding:28px;overflow:auto">
