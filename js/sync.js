@@ -28,6 +28,8 @@
       if (last[key] === j) return; last[key] = j;
       req("PUT", "/" + n + "/" + who, data).catch(function () { delete last[key]; setTimeout(function () { window.RBSync.report(n, who, data); }, 5000); });
     },
+    /* facilitator override: marks a team finished on the board, whatever its computers report */
+    mark: function (n, on) { return req(on ? "PUT" : "DELETE", "/" + n + "/done", on ? true : undefined); },
     reset: function (n) { last = {}; return base ? req("DELETE", "/" + n) : Promise.resolve(); }
   };
 })();

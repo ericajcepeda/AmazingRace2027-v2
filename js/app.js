@@ -260,9 +260,10 @@
     var el = buildNotif(m, "now"); el.classList.add("pop");
     var x = document.createElement("button"); x.type = "button"; x.className = "nclose"; x.textContent = "\u00d7"; x.setAttribute("aria-label", "Close message"); el.appendChild(x);
     $("#toasts").appendChild(el);
-    /* stays stacked on the right until the student closes it */
+    /* hides itself after a few seconds; it stays readable in the 📬 inbox */
     var gone = function (e) { if (e) e.stopPropagation(); el.classList.add("out"); setTimeout(function () { el.remove(); }, 520); };
     x.addEventListener("click", function (e) { gone(e); setTimeout(fadeStack, 540); });
+    setTimeout(function () { if (el.parentNode) { gone(); setTimeout(fadeStack, 540); } }, 6000);
     fadeStack();
   }
   /* ombre: newest message at the bottom is solid, older ones fade as they stack up toward the top */
