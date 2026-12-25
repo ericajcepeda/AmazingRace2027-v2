@@ -2,6 +2,10 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.4.0] - 2026-12-24
+### Added
+- Live departure board connected to Firebase, so Partner A's path choice and both partners' progress sync.
+
 ## [2.3.0] - 2026-12-24
 ### Changed
 - One connected story: ECHO's overnight glitch hits both the Bat Lab and the control tower, and the partner's code is now a takeoff clearance.
