@@ -17,7 +17,7 @@ window.RACE = {
   ],
   // ---- ROADBLOCK / FAST FORWARD ----
   // Paste your Firebase Realtime Database URL here (see SETUP.md). Empty = no live board; Partner B picks by hand.
-  firebaseUrl: "",
+  firebaseUrl: "https://riverbat-race-default-rtdb.firebaseio.com",
   boardingCode: "Q0xFQVJTS0lFUw==",     // Fast Forward player's boarding code (scrambled)
   ffCardHashes: [4311150672300023,4695809803422197,4532868875552363],   // airport card codes (scrambled)
 
