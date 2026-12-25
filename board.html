@@ -20,6 +20,8 @@ main{max-width:1300px}
 .frow i.flip{animation:flip .5s ease}
 .empty{color:#8b929c;padding:18px 4px;text-transform:uppercase;letter-spacing:.14em}
 .foot{color:#8b929c;font-family:var(--mono)}
+#jet{position:fixed;left:0;top:0;width:64px;height:64px;pointer-events:none;z-index:20;shape-rendering:crispEdges}
+#player iframe{display:block;margin-top:10px;width:min(360px,100%);aspect-ratio:16/9;border:0;border-radius:10px}
 </style>
 </head>
 <body>
@@ -31,8 +33,10 @@ main{max-width:1300px}
     <div class="empty" id="empty">Waiting for the first flight to check in…</div>
   </div>
   <p class="foot">Mission Control · <span id="count"></span> <span id="conn" class="msg no"></span></p>
-  <p style="margin-top:20px"><button class="ghost small" id="clear">Facilitator: clear the board</button></p>
+  <p style="margin-top:20px"><button class="ghost small" id="music">🎵 Facilitator: play music</button> <button class="ghost small" id="clear">Facilitator: clear the board</button></p>
+  <div id="player"></div>
 </main>
+<svg id="jet" viewBox="0 0 16 16" aria-hidden="true"></svg>
 <script src="js/util.js"></script><script src="js/config.js"></script><script src="js/sync.js"></script>
 <script>
 (function () {
@@ -81,6 +85,33 @@ main{max-width:1300px}
     if (window.RBU.hn(prompt("Hub code") || "") !== window.RACE.hubHash) return;
     Object.keys(prev).forEach(function (k) { RBSync.reset(k); });
   };
+  /* facilitator music: plays only after the hub code */
+  $("#music").onclick = function () {
+    var box = $("#player"), btn = $("#music");
+    if (box.firstChild) { box.textContent = ""; btn.textContent = "🎵 Facilitator: play music"; return; }
+    if (window.RBU.hn(prompt("Hub code") || "") !== window.RACE.hubHash) return;
+    var f = document.createElement("iframe"); f.title = "Race music"; f.allow = "autoplay; encrypted-media"; f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.src = "https://www.youtube.com/embed/HKwoMcO4nbE?autoplay=1&loop=1&playlist=HKwoMcO4nbE";
+    box.appendChild(f); btn.textContent = "⏹ Stop music";
+  };
+  /* 8-bit airplane looping around the board; drawn nose-up, turned to face where it flies */
+  var ART = [".......ww.......", ".......ww.......", "......wbbw......", "......wwww......", "......wwww......", ".....ywwwwy.....", "...yywwwwwwyy...", ".yywwwwwwwwwwyy.", "yyww..wwww..wwyy", "......wwww......", "......wwww......", "......wwww......", ".....ywwwwy.....", "....yyw..wyy....", "................", "......r..r......"];
+  var COL = { w: "#f4f1e6", b: "#7ec8ff", y: "#ffcc00", r: "#ff8f5a" }, jet = $("#jet");
+  ART.forEach(function (line, y) {
+    line.split("").forEach(function (ch, x) {
+      if (!COL[ch]) return;
+      var r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", 1); r.setAttribute("height", 1); r.setAttribute("fill", COL[ch]); jet.appendChild(r);
+    });
+  });
+  function fly(now) {
+    var t = now / 5000, ax = (innerWidth - 64) / 2, ay = (innerHeight - 64) / 2;
+    var x = ax + ax * Math.cos(t), y = ay + ay * 0.85 * Math.sin(t * 2) ;
+    var heading = Math.atan2(ay * 1.7 * Math.cos(t * 2), -ax * Math.sin(t)) * 180 / Math.PI + 90;
+    jet.style.transform = "translate(" + x + "px," + y + "px) rotate(" + heading + "deg)";
+    requestAnimationFrame(fly);
+  }
+  requestAnimationFrame(fly);
   if (RBSync.on) poll(); else $("#conn").textContent = "Not connected yet: add your Firebase URL in js/config.js (see SETUP.md).";
 })();
 </script>

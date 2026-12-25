@@ -2,6 +2,10 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.8.0] - 2026-12-25
+### Added
+- Departure board: facilitator music button (hub code) and an 8-bit airplane flying around the screen.
+
 ## [2.7.0] - 2026-12-25
 ### Added
 - Airplane seatback "Welcome aboard" opening screen.
