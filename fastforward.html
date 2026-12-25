@@ -24,7 +24,7 @@
   <span class="tag">⏩ Fast Forward · Riverbat International</span>
   <h1>Ground stop!</h1>
   <div class="stripe"></div>
-  <p class="story">R.B.'s flight is stuck at the gate. The overnight update broke the airport's web systems, and you're the only one in the tower. Clear <b>Baggage Scan</b>, repair the <b>Departure Board</b> and rebuild the <b>Control Tower</b>.</p>
+  <p class="story">ECHO's overnight glitch didn't stop at the Bat Lab. It took down the control tower too, and R.B. is grounded. Your partner is rebuilding the flight plan in the lab. You're the only one in the tower: clear <b>Baggage Scan</b>, repair the <b>Departure Board</b> and rebuild the <b>Control Tower</b> so R.B. can take off.</p>
   <div class="pass"><div><small>Passenger</small><b>Team <span class="tn"></span></b><small style="margin-top:8px">Route</small>BAT LAB ✈ ? ? ?</div><div class="stub"><small>Gate</small><b>???</b></div></div>
   <p>🎧 Headphones on. 🤫 No talking to your partner.</p>
   <button id="startBtn">Check in ✦</button>
@@ -42,7 +42,7 @@
   <span class="tag">Stop 2 · Departure Board</span><h2>Repair the board</h2>
   <div class="flapboard">
     <div class="flaprow head"><span>Flight</span><span>Destination</span><span>Gate</span><span>Status</span></div>
-    <div class="flaprow"><span>RB 27</span><span id="mbDest">#?!%</span><span id="mbGate">3</span><span id="mbStat">ERROR</span></div>
+    <div class="flaprow"><span>RB <span class="tn"></span></span><span id="mbDest">#?!%</span><span id="mbGate">3</span><span id="mbStat">ERROR</span></div>
   </div>
   <div class="stage" id="r1"><h3>Repair A · The status text is invisible</h3>
     <p>The background is <b>navy</b>. CSS decides how things look. Which line makes the status show up in <b>gold</b>?</p><div class="line-btns" id="cssFix"></div><div class="msg" id="cssMsg"></div></div>
@@ -60,17 +60,22 @@ button.onclick = function () {
 
 <section class="level" id="s3" hidden>
   <span class="tag">Stop 3 · Control Tower</span><h2>Rebuild the tower page</h2>
-  <p>Put the page in order, top to bottom. <b>Careful:</b> some lines are broken decoys that don't belong anywhere. Inside the page, the heading comes before the button.</p>
-  <div class="stage"><div class="pool dz" id="ffOrdPool"></div><div class="slots" id="ffSlots"></div>
-    <div class="row" style="margin-top:10px"><button id="ffOrdCheck">Request clearance</button></div><div class="msg" id="ffOrdMsg"></div></div>
+  <p>Put the page in order, top to bottom, and watch it build in the live preview. Inside the page, the heading comes before the button.</p>
+  <div class="tower">
+    <div class="stage"><div class="pool dz" id="ffOrdPool"></div><div class="slots" id="ffSlots"></div>
+      <div class="row" style="margin-top:10px"><button id="ffOrdCheck">Request clearance</button></div><div class="msg" id="ffOrdMsg"></div></div>
+    <div class="preview" aria-live="polite"><small>📡 Live preview</small>
+      <div class="pvtab" id="pvTab"></div><div class="pvpage" id="pvPage"></div><ul class="pvnotes" id="pvNotes"></ul></div>
+  </div>
 </section>
 
 <section class="panel" id="s4" hidden style="text-align:center">
   <span class="plane" id="plane">✈️</span>
   <h2>Cleared for takeoff!</h2>
-  <p>Your half of the flight plan:</p>
-  <div class="pass"><div><small>Boarding code</small><b id="boardingCode"></b><small style="margin-top:8px">Passenger</small>Team <span class="tn"></span></div><div class="stub"><small>Gate</small><b>12</b></div></div>
-  <p><b>Write it down and stay quiet.</b> When your partner reaches the final flight plan screen, they'll need this code. Then you can talk!</p>
+  <p>R.B. has a runway. Here is your takeoff clearance:</p>
+  <div class="pass"><div><small>Takeoff clearance</small><b id="boardingCode" data-stowed="1">✈ ✈ ✈ ✈ ✈</b><small style="margin-top:8px">Passenger</small>Team <span class="tn"></span></div><div class="stub"><small>Gate</small><b>12</b></div></div>
+  <p><button class="small" id="stowBtn">🎫 Retrieve clearance</button></p>
+  <p><b>Write it down, stow it and stay quiet.</b> When your partner reaches the final flight plan screen, hand it over, then watch R.B.'s destination appear together.</p>
   <p id="boardLink" hidden><a href="board.html" target="_blank" rel="noopener">📺 Watch the departure board while you wait</a></p>
 </section>
 

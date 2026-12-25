@@ -2,6 +2,19 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.3.0] - 2026-12-24
+### Changed
+- One connected story: ECHO's overnight glitch hits both the Bat Lab and the control tower, and the partner's code is now a takeoff clearance.
+
+## [2.2.0] - 2026-12-24
+Playtest feedback on Fast Forward.
+### Added
+- Control Tower live preview that builds beside the lines and points out mistakes.
+- The boarding code starts hidden, with "Retrieve boarding pass" and "Stow in overhead bin" buttons.
+
+### Changed
+- Control Tower has exactly one option per line (decoy lines removed).
+
 ## [2.1.0] - 2026-12-24
 ### Added
 - Choose-your-path after team selection: Partner A picks Roadblock or Fast Forward, Partner B gets the other.
