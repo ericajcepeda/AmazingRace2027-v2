@@ -8,6 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/airport.css">
+<link rel="stylesheet" href="css/fly.css">
 </head>
 <body>
 <canvas id="confetti"></canvas>
@@ -21,19 +22,20 @@
 <div id="inbox" hidden aria-label="Messages"></div>
 <main>
 <section class="panel" id="s0">
-  <span class="tag">⏩ Fast Forward · Riverbat International</span>
+  <span class="tag">⏩ Fast Forward · Riverbat PreCheck ✓ · SD&amp;CS Airlines</span>
   <h1>Ground stop!</h1>
   <div class="stripe"></div>
   <p class="story">ECHO's overnight glitch didn't stop at the Bat Lab. It took down the control tower too, and R.B. is grounded. Your partner is rebuilding the flight plan in the lab. You're the only one in the tower: clear <b>Baggage Scan</b>, repair the <b>Departure Board</b> and rebuild the <b>Control Tower</b> so R.B. can take off.</p>
-  <div class="pass"><div><small>Passenger</small><b>Team <span class="tn"></span></b><small style="margin-top:8px">Route</small>BAT LAB ✈ ? ? ?</div><div class="stub"><small>Gate</small><b>???</b></div></div>
+  <div class="pass"><div><small>Passenger</small><b><span class="pname">racer</span> · Team <span class="tn"></span></b><small style="margin-top:8px">Route</small>BAT LAB ✈ ? ? ?</div><div class="stub"><small>Gate</small><b>???</b></div></div>
   <p>🤫 No talking to your partner.</p>
+  <div class="nameq"><label for="ffName"><b>Your first name</b> (optional)</label><input type="text" id="ffName" maxlength="24" autocomplete="off" placeholder="racer"></div>
   <button id="startBtn">Check in ✦</button>
 </section>
 
 <section class="level" id="s1" hidden>
   <span class="tag">Stop 1 · Baggage Scan</span><h2>Find the broken line in each bag</h2>
   <div class="manual">📘 <b>Security manual.</b> <b>HTML</b> is a page's skeleton: most tags open <code>&lt;p&gt;</code> and close <code>&lt;/p&gt;</code>, and a picture uses <code>src</code> (source). <b>CSS</b> is the skin: each rule line reads <code>property: value;</code></div>
-  <p>Bag <b id="bagNum">1</b> of 3. A wrong click means a TSA hold!</p>
+  <p>Bag <b id="bagNum">1</b> of 3. A wrong click means a security hold!</p>
   <div class="line-btns scan" id="bag"></div>
   <div class="hold" id="hold"></div><div class="msg" id="bagMsg"></div>
 </section>
@@ -71,11 +73,11 @@ button.onclick = function () {
 
 <section class="panel" id="s4" hidden style="text-align:center">
   <span class="plane" id="plane">✈️</span>
-  <h2>Cleared for takeoff!</h2>
+  <h2>Cleared for takeoff, <span class="pname">racer</span>!</h2>
   <p>R.B. has a runway. Here is your takeoff clearance:</p>
-  <div class="pass"><div><small>Takeoff clearance</small><b id="boardingCode" data-stowed="1">✈ ✈ ✈ ✈ ✈</b><small style="margin-top:8px">Passenger</small>Team <span class="tn"></span></div><div class="stub"><small>Gate</small><b>12</b></div></div>
+  <div class="pass"><div><small>Takeoff clearance</small><b id="boardingCode" data-stowed="1">✈ ✈ ✈ ✈ ✈</b><small style="margin-top:8px">Passenger</small><span class="pname">racer</span> · Team <span class="tn"></span></div><div class="stub"><small>Gate</small><b>12</b></div></div>
   <p><button class="small" id="stowBtn">🎫 Retrieve clearance</button></p>
-  <p><b>Write it down, stow it and stay quiet.</b> When your partner reaches the final flight plan screen, hand it over, then watch R.B.'s destination appear together.</p>
+  <p><b>Write it on your Takeoff Clearance card, stow it and stay quiet.</b> Hand the card to your partner. Then watch R.B.'s destination appear together.</p>
   <p id="boardLink" hidden><a href="board.html" target="_blank" rel="noopener">📺 Watch the departure board while you wait</a></p>
 </section>
 

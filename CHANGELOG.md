@@ -2,6 +2,16 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.7.0] - 2026-12-25
+### Added
+- Airplane seatback "Welcome aboard" opening screen.
+- Animated passport stamp after each Roadblock level.
+- Boarding pass scanner before the destination, and a spoiler-free screen after the judge verifies.
+- Optional first name in Fast Forward, descriptions on the Control Tower lines, and a daytime Night Flight in light mode.
+
+### Changed
+- Takeoff clearance is now passed on a written card. Fast Forward uses "Riverbat PreCheck" and "security hold".
+
 ## [2.6.0] - 2026-12-25
 ### Added
 - Faint moving wave behind Level 1.

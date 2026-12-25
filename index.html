@@ -8,6 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦇</text></svg>">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/fly.css">
 </head>
 <body>
 <canvas id="confetti"></canvas>
@@ -29,7 +30,8 @@
 <!-- ============ INTRO ============ -->
 <section class="panel" id="intro">
   <div class="logobar" aria-label="ACC Student Life and School of Computer Science and Information Technology"><img class="logo-sl" src="https://sites.austincc.edu/sl/wp-content/uploads/sites/23/2014/03/SL-website-homepage-Banner-1120x143.png" alt="ACC Student Life" referrerpolicy="no-referrer" onerror="this.remove()"><span class="logosep" aria-hidden="true"></span><img class="logo-cs" src="https://sites.austincc.edu/cs/wp-content/uploads/sites/189/2026/09/ACC_CSIT_Logo_Variant_2_20260929.png" alt="ACC School of Computer Science and Information Technology" referrerpolicy="no-referrer" onerror="this.remove()"></div>
-  <div class="hero-bat">🦇</div>
+  <div class="sb-bar"><span>✈</span><b>Flight RB 2027</b><span>Bat Lab → ? ? ?</span><span class="sb-seat">Seat <b>1A</b></span></div>
+  <div class="sb-hero"><p>Software Development &amp; Computer Science Airlines</p><h2>Welcome aboard</h2><p>Touch to begin ↓</p></div>
   <span class="tag">Riverbat Bat Lab · Night Shift</span>
   <h1>The Amazing Race:<br>Riverbat Edition</h1>
   <p class="story">Tonight, R.B. the Riverbat was supposed to fly to the next stop on the race. But an overnight update scrambled <b>ECHO</b>, the Bat Lab's navigation assistant, and ripped the flight plan into <b>five Flight Fragments</b>. Each fragment is locked inside a different system. Fix them all, collect the fragments <i>in order</i>, and the Riverbat will know where to land. ECHO's glitch took down the control tower too, so one partner fixes the <b>Bat Lab</b> while the other gets the <b>runway</b> working.</p>
@@ -213,7 +215,7 @@
   <p class="story">All five systems are back online. Open your <b>Mission Log</b> and type your Flight Fragments in the order you found them. When the plan is whole, the Riverbat will show you where to land.</p>
   <div class="puzzle" id="finalePuzzle">
     <div class="slotrow" id="fragSlots"></div>
-    <div class="q"><label for="partnerCode">✈️ Takeoff clearance from your partner in the tower (you may talk now!)</label><input type="text" id="partnerCode" autocomplete="off" spellcheck="false" maxlength="20" placeholder="Takeoff clearance"></div>
+    <div class="q"><label for="partnerCode">✈️ Takeoff clearance from your partner in the tower (read your teammate's card)</label><input type="text" id="partnerCode" autocomplete="off" spellcheck="false" maxlength="20" placeholder="Takeoff clearance"></div>
     <div class="row"><button id="finalBtn">Rebuild the flight plan ✦</button></div>
     <div class="msg" id="finalMsg"></div>
   </div>
@@ -281,6 +283,7 @@
 <script src="js/level5-game.js"></script>
 <script src="js/finale.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/fly.js"></script>
 <script src="js/curio.js"></script>
 <script>Race.boot();</script>
 <div id="loadError" style="display:none;position:fixed;inset:0;z-index:9999;background:#fff;color:#222;font:18px/1.5 system-ui,Arial,sans-serif;padding:28px;overflow:auto">
