@@ -31,7 +31,8 @@ Race.register(1, function () {
     { q: "What does “BAS” stand for in ACC's BAS in Software Development?",
       opts: ["Bachelor of Applied Science", "Bachelor of Advanced Software", "Bachelor of Arts and Sciences", "Basic Applied Studies"], ans: 0,
       hint: "Hint: the A is for “Applied.”",
-      fact: "Bachelor of Applied Science! The BAS in Software Development launched in 2020 so students with an associate degree (an AAS) can take their tech skills further." },
+      fact: "Bachelor of Applied Science! The BAS in Software Development launched in 2020 so students with an associate degree (an AAS) can take their tech skills further.",
+      img: { url: "https://sites.austincc.edu/cs/wp-content/uploads/sites/189/2026/05/IMG_7766.jpg", cap: "Nick M., Class of 2026, one of our proud SD&CS graduates! 🎓", say: "Speaking of success stories: meet Nick M., one of our SD&CS graduates, Class of 2026! 🎓" } },
     { q: "To apply to the BAS in Software Development, you need to be ____ in Math and ELAR.",
       opts: ["TSI Complete", "Honor Roll certified", "Dual-credit approved", "Bat-signal ready"], ans: 0,
       hint: "Hint: three letters, then “Complete.”",
@@ -40,12 +41,12 @@ Race.register(1, function () {
       opts: ["Texas State University", "UT Austin", "Texas A&M", "St. Edward's University"], ans: 0,
       hint: "Hint: its mascot is the Bobcat. 🐾",
       fact: "Texas State University! The name comes from the two mascots, the Riverbat and the Bobcat. ACC and Texas State signed the Bats to Cats agreement on April 18, 2024, so ACC students can transfer with guaranteed admission.\n\nFor our department, there is exactly one Software Development & Computer Science Bats to Cats pathway: ACC’s Associate of Science in Computer Science, which transfers into Texas State’s Bachelor of Science in Computer Science.",
-      img: { url: "https://www.austincc.edu/wp-content/uploads/20240711-TXST-Bats-to-Cats-ca-638.jpg", cap: "Bats to Cats signing, April 2024" },
-      img2: { url: "https://sites.austincc.edu/cs/wp-content/uploads/sites/189/2026/05/IMG_7766.jpg", cap: "Nick M., Class of 2026, one of our proud SD&CS graduates! 🎓", say: "Speaking of success stories: meet Nick M., one of our SD&CS graduates, Class of 2026! 🎓" } },
+      img: { url: "https://www.austincc.edu/wp-content/uploads/20240711-TXST-Bats-to-Cats-ca-638.jpg", cap: "Bats to Cats signing, April 2024" } },
     { q: "Last question! Who is the Chancellor of Austin Community College?",
       opts: ["Dr. Russell Lowery-Hart", "Dr. Richard Rhodes", "Dr. Thomas Hatfield", "Dr. Echo Batsworth"], ans: 0,
       hint: "Hint: he goes by his first name, Russell.",
-      fact: "Dr. Russell Lowery-Hart, ACC's ninth Chancellor, who started in October 2023. (Dr. Rhodes was the one before him, and Dr. Hatfield was ACC's very first president.)" }
+      fact: "Dr. Russell Lowery-Hart, ACC's ninth Chancellor, who started in October 2023. (Dr. Rhodes was the one before him, and Dr. Hatfield was ACC's very first president.)",
+      img: { url: "https://communityimpact.com/og/cmr17wah01ej901k58r6z1ayf/?v=1784735450&ratio=1x1", cap: "Dr. Russell Lowery-Hart, ACC Chancellor (photo: Community Impact)" } }
   ];
   var WRONG = ["Hmm, that's not what my memory says. Try another! 🦇", "Not quite. My circuits say otherwise.", "Close, but no. Give it another go!"];
   var wrongCount = 0;
@@ -106,7 +107,8 @@ Race.register(1, function () {
           var next = function () { choices.hidden = true; if (i + 1 < QS.length) ask(i + 1); else lesson(); };
           botSay("✓ Correct! " + q.fact, function () {
             if (!q.img) return next();
-            imgBubble(q.img, function () { if (!q.img2) return next(); botSay(q.img2.say, function () { imgBubble(q.img2, next); }); });
+            var show = function () { imgBubble(q.img, next); };
+            if (q.img.say) botSay(q.img.say, show); else show();
           });
         } else {
           b.classList.add("tried"); b.disabled = true; wrongCount++; Race.sfx("no");
@@ -132,8 +134,10 @@ Race.register(1, function () {
     var cap = document.createElement("figcaption"); cap.textContent = "Image " + num;
     var img = new Image(); img.referrerPolicy = "no-referrer"; img.alt = "Generated bat in front of a moon, variation " + num;
     var box = document.createElement("div"); box.className = "gimg"; box.appendChild(img); f.appendChild(box); f.appendChild(cap);
-    img.onerror = function () { box.innerHTML = art(i); };
-    var u = (Race.config.genImages || [])[i]; if (u) img.src = u; else img.onerror();
+    /* your own pictures (img/rb1.jpg to rb3.jpg) win; then the links in config.js; then drawn art */
+    var srcs = ["img/rb" + num + ".jpg", (Race.config.genImages || [])[i]].filter(Boolean);
+    img.onerror = function () { if (srcs.length) img.src = srcs.shift(); else box.innerHTML = art(i); };
+    img.onerror();
     return f;
   }
   function generate(count, vague, cb) {
