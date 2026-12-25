@@ -1,0 +1,41 @@
+/* passport */
+#passport{position:fixed; inset:0; z-index:9300; background:rgba(5,2,16,.82); display:flex; align-items:center; justify-content:center; padding:16px}
+.pp{background:#f6efdc; color:#2a1b4a; border:8px solid #4b2e83; border-radius:16px; padding:18px; width:min(520px,100%); max-height:100%; overflow:auto; text-align:center}
+.pp small{letter-spacing:.08em; text-transform:uppercase; font-size:11px}
+.pp h3{margin:4px 0 10px; color:#2a1b4a}
+.pp-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+.pp-slot{aspect-ratio:1; display:flex; align-items:center; justify-content:center; border:1px dashed #b7a98a; border-radius:12px}
+.pp-slot em{color:#a0957a; font-size:13px}
+.pp-stamp{width:88%; aspect-ratio:1; border-radius:50%; border:4px double currentColor; display:flex; flex-direction:column; align-items:center; justify-content:center; transform:rotate(-12deg); font-family:var(--mono)}
+.pp-stamp span{font-size:28px}.pp-stamp b{font-size:11px}.pp-stamp i{font-size:10px; font-style:normal}
+.pp-stamp.c0{color:#7a1fa2}.pp-stamp.c1{color:#0b6e4f}.pp-stamp.c2{color:#135c9e}.pp-stamp.c3{color:#a34b00}.pp-stamp.c4{color:#b00040}
+.pp-stamp.slam{animation:slam .6s .2s both cubic-bezier(.2,1.6,.4,1)}
+@keyframes slam{from{transform:scale(3) rotate(10deg); opacity:0} to{transform:scale(1) rotate(-12deg); opacity:1}}
+/* boarding pass scanner */
+#boarding{text-align:center; margin:14px 0}
+.phone{display:block; margin:0 auto 90px; width:220px; padding:12px; border-radius:34px; background:#15161b; border:3px solid #6b6f7a; box-shadow:0 12px 30px #0008; cursor:grab; touch-action:none; position:relative; z-index:3}
+.bp{display:flex; flex-direction:column; gap:6px; background:linear-gradient(160deg,#4b2e83,#1c1240); color:#fff; border-radius:22px; padding:16px 10px; font-size:13px}
+.bp b{font-size:26px; font-family:var(--mono)}
+.qr{display:grid; grid-template-columns:repeat(11,8px); margin:4px auto 0; padding:8px; background:#fff; border-radius:8px}
+.qr i{width:8px; height:8px}.qr i.on{background:#111}
+.scanner{width:280px; margin:0 auto; padding:18px 14px 26px; border-radius:18px 18px 8px 8px; background:linear-gradient(#aeb4bd,#6d737d); border-top:8px solid #2b2f36; position:relative; z-index:2}
+.scanner .screen{display:block; background:#06231c; color:#7ef0d0; font:700 14px var(--mono); border-radius:8px; padding:12px 6px}
+.scanner .lamp{display:block; width:26px; height:26px; margin:0 auto 10px; border-radius:6px; background:#ff3b3b; box-shadow:0 0 16px #ff3b3b}
+.scanner.go .lamp{background:#3dff7a; box-shadow:0 0 22px #3dff7a}
+/* airplane seatback screens */
+#intro{border:12px solid #1b1e26; border-radius:30px}
+.sb-bar{display:flex; flex-wrap:wrap; gap:12px; align-items:center; background:#f4f7ff; color:#14246b; border-radius:10px 10px 0 0; padding:8px 14px; font-size:14px}
+.sb-bar .sb-seat{margin-left:auto}
+.sb-hero{position:relative; overflow:hidden; background:linear-gradient(#1d5fae,#8ec9f5); color:#fff; padding:28px 20px 44px; border-radius:0 0 10px 10px; text-shadow:0 1px 6px #0007; margin-bottom:12px}
+.sb-hero h2{margin:4px 0; font-size:clamp(28px,6vw,48px); color:#fff; text-transform:uppercase}
+.sb-hero p{margin:0}
+.sb-hero:after{content:""; position:absolute; right:-10px; bottom:0; width:55%; height:60%; background:#e8eef8; clip-path:polygon(0 100%,100% 45%,86% 0,82% 48%,100% 100%); opacity:.75}
+#landed{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px}
+body.landed>header, body.landed>main, body.landed>#toasts, body.landed>#inbox{display:none!important}
+.seatback{width:min(720px,100%); text-align:center; background:linear-gradient(#14386e,#6fb4ea); color:#fff; border:16px solid #1b1e26; border-radius:30px; padding:36px 20px}
+.seatback h2{color:#fff}.bigplane{font-size:80px}
+/* control tower descriptions */
+#s3 .chip{position:relative}
+#s3 .chip[data-tip]:hover:after, #s3 .chip[data-tip]:focus:after{content:attr(data-tip); position:absolute; left:0; bottom:calc(100% + 8px); width:max-content; max-width:250px; white-space:normal; text-align:left; background:#10233a; color:#fff; font:14px/1.35 sans-serif; padding:8px 10px; border-radius:8px; z-index:30; pointer-events:none}
+#s3 .chip.dragging:after{display:none}
+.nameq{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:10px 0}
