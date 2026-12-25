@@ -29,7 +29,14 @@
   <div class="pass"><div><small>Passenger</small><b><span class="pname">racer</span> · Team <span class="tn"></span></b><small style="margin-top:8px">Route</small>BAT LAB ✈ ? ? ?</div><div class="stub"><small>Gate</small><b>???</b></div></div>
   <p>🤫 No talking to your partner.</p>
   <div class="nameq"><label for="ffName"><b>Your first name</b> (optional)</label><input type="text" id="ffName" maxlength="24" autocomplete="off" placeholder="racer"></div>
-  <button id="startBtn">Check in ✦</button>
+  <div class="teamphoto">
+    <h3>📸 Team photo (required)</h3>
+    <p>Get both partners in the picture. It goes to the departures screen once a facilitator approves it.</p>
+    <div class="camwrap"><video id="tpCam" autoplay playsinline muted></video><img id="tpImg" alt="Your team photo" hidden><b id="tpCount" hidden></b></div>
+    <div class="row" style="justify-content:center"><button type="button" id="tpSnap">📸 Take team photo</button><button type="button" id="tpRetake" class="ghost" hidden>↺ Retake</button><button type="button" id="tpSend" hidden>✈ Send to departures</button></div>
+    <div class="msg" id="tpMsg"></div>
+  </div>
+  <button id="startBtn" disabled>Check in ✦</button>
 </section>
 
 <section class="level" id="s1" hidden>
@@ -79,6 +86,7 @@ button.onclick = function () {
   <p><button class="small" id="stowBtn">🎫 Retrieve clearance</button></p>
   <p><b>Write it on your Takeoff Clearance card, stow it and stay quiet.</b> Hand the card to your partner. Then watch R.B.'s destination appear together.</p>
   <p><a class="btn" href="lounge.html">🎬 Card handed over? Open your seatback screen</a></p>
+  <p><button type="button" class="ghost" id="thanksBtn">🛬 Thanks for flying screen</button></p>
 </section>
 
 <section class="panel" id="gate" hidden>
@@ -88,6 +96,7 @@ button.onclick = function () {
   <div class="msg" id="cardMsg"></div>
 </section>
 </main>
+<div id="thanks" hidden><div class="seatback"><small>Software Development &amp; Computer Science Airlines</small><h2>Thanks for flying with us</h2><div class="bigplane">🛬</div><button type="button" class="ghost small" id="thanksBack">Back</button></div></div>
 <div id="toasts"></div>
 <button id="hubBtn" title="Facilitator hub">⚙</button>
 <div id="hub" hidden><div class="hub-card">
@@ -98,6 +107,7 @@ button.onclick = function () {
 <script src="js/util.js"></script>
 <script src="js/config.js"></script>
 <script src="js/sync.js"></script>
+<script src="js/photo.js"></script>
 <script src="js/dnd.js"></script>
 <script src="js/ff.js"></script>
 <script src="js/curio.js"></script>

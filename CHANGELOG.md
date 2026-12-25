@@ -2,6 +2,25 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.12.0] - 2026-12-25
+### Added
+- Fast Forward starts with a required team photo with a framed caption for the departure board.
+- Seatback apps: Flight View, Campus Stack and Patch Panel. Bug Catch replaces Snack Slice.
+- Photo booth takes four shots with borders and draggable stickers.
+- Departure board: photos rotate automatically and the top Bat Flap scores are listed.
+- "Thanks for flying" screen button for the Fast Forward partner.
+
+### Changed
+- Opening screen starts with "Click to begin"; top logos removed.
+- Name is optional on the Roadblock and defaults to "racer".
+- Riverbat Match reshuffles when no moves are left. Bug Blaster shows an aiming guide.
+- Bat Flap uses the Roadblock art and keeps a best score.
+- ACC videos play inside the page and stop at the end.
+- Light mode carries over to the seatback screen.
+
+### Removed
+- Campus Dash.
+
 ## [2.11.0] - 2026-12-25
 ### Added
 - Seatback screen for the Fast Forward partner: six games, a photo booth and ACC videos.

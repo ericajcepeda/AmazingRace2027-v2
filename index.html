@@ -29,29 +29,33 @@
 
 <!-- ============ INTRO ============ -->
 <section class="panel" id="intro">
-  <div class="logobar" aria-label="ACC Student Life and School of Computer Science and Information Technology"><img class="logo-sl" src="https://sites.austincc.edu/sl/wp-content/uploads/sites/23/2014/03/SL-website-homepage-Banner-1120x143.png" alt="ACC Student Life" referrerpolicy="no-referrer" onerror="this.remove()"><span class="logosep" aria-hidden="true"></span><img class="logo-cs" src="https://sites.austincc.edu/cs/wp-content/uploads/sites/189/2026/09/ACC_CSIT_Logo_Variant_2_20260929.png" alt="ACC School of Computer Science and Information Technology" referrerpolicy="no-referrer" onerror="this.remove()"></div>
-  <div class="sb-bar"><span>✈</span><b>Flight RB 2027</b><span>Bat Lab → ? ? ?</span><span class="sb-seat">Seat <b>1A</b></span></div>
-  <div class="sb-hero"><p>Software Development &amp; Computer Science Airlines</p><h2>Welcome aboard</h2><p>Touch to begin ↓</p></div>
-  <span class="tag">Riverbat Bat Lab · Night Shift</span>
-  <h1>The Amazing Race:<br>Riverbat Edition</h1>
-  <p class="story">Tonight, R.B. the Riverbat was supposed to fly to the next stop on the race. But an overnight update scrambled <b>ECHO</b>, the Bat Lab's navigation assistant, and ripped the flight plan into <b>five Flight Fragments</b>. Each fragment is locked inside a different system. Fix them all, collect the fragments <i>in order</i>, and the Riverbat will know where to land. ECHO's glitch took down the control tower too, so one partner fixes the <b>Bat Lab</b> while the other gets the <b>runway</b> working.</p>
-
-  <h3>How the race works</h3>
-  <ul class="rules">
+  <button type="button" id="splash" class="splash">
+    <span class="air">Software Development &amp; Computer Science Airlines</span>
+    <span class="big">Welcome aboard</span>
+    <span class="jet" aria-hidden="true">✈️</span>
+    <span class="go">Click to begin ✦</span>
+  </button>
+  <div id="boarded" hidden>
+    <span class="tag">Flight RB 2027 · Riverbat Bat Lab · Night Shift</span>
+    <h1>The Amazing Race:<br>Riverbat Edition</h1>
+    <p class="story">Tonight, R.B. the Riverbat was supposed to fly to the next stop on the race. But an overnight update scrambled <b>ECHO</b>, the Bat Lab's navigation assistant, and ripped the flight plan into <b>five Flight Fragments</b>. Each fragment is locked inside a different system. Fix them all, collect the fragments <i>in order</i>, and the Riverbat will know where to land. ECHO's glitch took down the control tower too, so one partner fixes the <b>Bat Lab</b> while the other gets the <b>runway</b> working.</p>
+    <details><summary>How the race works</summary>
+    <ul class="rules">
     <li>✍️ <b>Write every fragment in your Mission Log.</b> You'll need them all, in order, at the end.</li>
     <li>🚶 After each level, a <b>Station Card</b> somewhere in this room holds the Launch Code for the next one. Go find it!</li>
     <li>⬆️ You can scroll back up any time to see what you've already done.</li>
     <li>📱 Watch for <b>texts and emails</b> from R.B. and ACC leadership. They may have hints! Tap 📬 at the top to re-read them.</li>
     <li>💜 Our values keep the Riverbat flying: <b>courage, compassion, joy,</b> and <b>yes</b>.</li>
   </ul>
-
-  <div class="row" style="margin-top:12px">
+    </details>
+    <div class="row" style="margin-top:12px">
     <label for="teamSel"><b>Our team number:</b></label>
     <select id="teamSel"></select>
     <button id="beginBtn" disabled>Start the flight ✦</button>
   </div>
   <div class="msg" id="beginMsg"></div>
   <p class="hintline">👥 Two partners, two computers: pick the <b>same team number</b>. One takes the 🚫 <b>Roadblock</b>, the other the ⏩ <b>Fast Forward</b>. After that, no talking until the end!</p>
+  </div>
 </section>
 
 <!-- ============ LEVEL 1 : CHAT ============ -->
@@ -65,7 +69,7 @@
       <div class="chat-log" id="chatLog" aria-live="polite"></div>
       <div class="choices" id="chatChoices" hidden></div>
       <form id="chatForm" autocomplete="off">
-        <input type="text" id="chatInput" placeholder="Type your first name…" maxlength="24" aria-label="Your first name">
+        <input type="text" id="chatInput" placeholder="Your first name (optional)" maxlength="24" aria-label="Your first name">
         <button type="submit">Send</button>
       </form>
     </div>

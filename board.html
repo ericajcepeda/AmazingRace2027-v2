@@ -20,7 +20,7 @@ main{max-width:1300px}
 .frow i.flip{animation:flip .5s ease}
 .empty{color:#8b929c;padding:18px 4px;text-transform:uppercase;letter-spacing:.14em}
 .foot{color:#8b929c;font-family:var(--mono)}
-#show{margin:14px auto 0;text-align:center}#show figcaption{color:#ffcc00;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}#show img{max-width:100%;max-height:42vh;border-radius:12px}
+#show{margin:14px auto 0;text-align:center}#show figcaption{color:#ffcc00;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}#show img{max-width:100%;max-height:60vh;border-radius:14px;box-shadow:0 14px 40px #000a;animation:fadein .8s ease}@keyframes fadein{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 #queue div{display:flex;align-items:center;gap:8px;margin-top:8px}#queue img{width:110px;border-radius:6px}
 .hub-card{max-height:92vh;overflow:auto}
 #jet{position:fixed;left:0;top:0;width:64px;height:64px;pointer-events:none;z-index:20;shape-rendering:crispEdges}
@@ -36,6 +36,7 @@ main{max-width:1300px}
     <div class="empty" id="empty">Waiting for the first flight to check in…</div>
   </div>
   <figure id="show" hidden><figcaption>See our passengers · #StartHereGetThere</figcaption><img id="showImg" alt="Race passengers"></figure>
+  <p class="foot" id="scores"></p>
   <p class="foot">Mission Control · <span id="count"></span> <span id="conn" class="msg no"></span></p>
 </main>
 <button id="hubBtn" title="Facilitator hub" aria-label="Facilitator hub">⚙</button>
@@ -123,9 +124,10 @@ main{max-width:1300px}
   /* passenger photos come from this computer and are never uploaded; a reload clears them */
   var pics = [], at = 0, timer = 0;
   var sent = {}, okd = {}, shown = "";
+  var KINDS = { photo: "team photo", booth: "photo booth" };
   try { okd = JSON.parse(localStorage.getItem("rb26_photos_ok")) || {}; } catch (e) {}
   function all() { return pics.concat(Object.keys(sent).filter(function (n) { return okd[n] === RBU.hn(sent[n]); }).map(function (n) { return sent[n]; })); }
-  function next() { var l = all(); if (l.length) $("#showImg").src = l[at++ % l.length]; }
+  function next() { var l = all(), im = $("#showImg"); if (!l.length) return; im.style.animation = "none"; void im.offsetWidth; im.style.animation = ""; im.src = l[at++ % l.length]; }
   function showPics() {
     var l = all(), sig = l.map(function (u) { return u.length + u.slice(-24); }).join();
     if (sig === shown) return; shown = sig;
@@ -134,18 +136,23 @@ main{max-width:1300px}
   /* photos sent from the seatback screens wait here until a facilitator taps Show */
   function gather(d) {
     sent = {};
-    Object.keys(d).forEach(function (n) { var p = d[n].photo; if (typeof p === "string" && p.length < 400000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p)) sent[n] = p; });
+    Object.keys(d).forEach(function (n) {
+      Object.keys(KINDS).forEach(function (k) { var p = d[n][k]; if (typeof p === "string" && p.length < 900000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p)) sent[n + "/" + k] = p; });
+    });
+    var top = Object.keys(d).filter(function (n) { return +d[n].flap > 0; }).sort(function (a, b) { return d[b].flap - d[a].flap; }).slice(0, 3);
+    $("#scores").textContent = top.length ? "🦇 Top Bat Flap scores: " + top.map(function (n) { return "Team " + n + " · " + Math.floor(d[n].flap); }).join("   |   ") : "";
     queue(); showPics();
   }
   function queue() {
     var q = $("#queue"); q.textContent = "";
     Object.keys(sent).forEach(function (n) {
       var row = document.createElement("div"), img = new Image(), label = document.createElement("span"), on = okd[n] === RBU.hn(sent[n]);
-      img.src = sent[n]; img.alt = "Photo from team " + n; label.textContent = "Team " + n;
+      var team = n.split("/")[0], kind = n.split("/")[1];
+      img.src = sent[n]; img.alt = "Photo from team " + team; label.textContent = "Team " + team + " · " + KINDS[kind];
       var show = document.createElement("button"); show.type = "button"; show.textContent = on ? "✓ Showing · hide" : "Show";
       show.onclick = function () { if (on) delete okd[n]; else okd[n] = RBU.hn(sent[n]); try { localStorage.setItem("rb26_photos_ok", JSON.stringify(okd)); } catch (e) {} queue(); showPics(); };
       var del = document.createElement("button"); del.type = "button"; del.className = "ghost"; del.textContent = "Delete";
-      del.onclick = function () { RBSync.photo(n, null); };
+      del.onclick = function () { RBSync.photo(team, null, kind); };
       row.appendChild(img); row.appendChild(label); row.appendChild(show); row.appendChild(del); q.appendChild(row);
     });
   }
