@@ -2,6 +2,13 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.10.0] - 2026-12-25
+### Added
+- Departure board: facilitators can mark a team as done, or undo it, from the gear panel.
+
+### Changed
+- Message pop-ups hide after a few seconds and stay in the inbox.
+
 ## [2.9.0] - 2026-12-25
 ### Changed
 - Departure board music and clear buttons now sit behind a small gear and the hub code.

@@ -41,6 +41,8 @@ main{max-width:1300px}
   <div class="msg" id="hubMsg"></div>
   <div id="hubPanel" hidden>
     <div class="row"><button type="button" id="music">🎵 Play music</button> <button type="button" class="ghost" id="clear">Clear the board</button></div>
+    <div class="row" style="margin-top:10px"><label for="markTeam">Team</label> <select id="markTeam"></select> <button type="button" id="markDone">Mark as done</button> <button type="button" class="ghost" id="markUndo">Undo</button></div>
+    <div class="msg" id="markMsg"></div>
     <div id="player"></div>
   </div>
 </div></div>
@@ -67,6 +69,7 @@ main{max-width:1300px}
   });
   function two(n) { return n < 10 ? "0" + n : "" + n; }
   function cells(n, t) {
+    if (t.done) return ["RB " + two(n), "Complete ✓", "Cleared ✓", "Landed"];
     var rb = t.rb ? (t.rb.done ? "Complete ✓" : RB[t.rb.level] || "Gate") : "—";
     var ff = t.ff ? FF[t.ff.step] : "—";
     var status = t.rb && t.rb.done ? "Landed" : t.ff && t.ff.done ? "Holding" : (t.rb && t.rb.level > 1) || (t.ff && t.ff.step > 1) ? "Departed" : "Boarding";
@@ -103,6 +106,15 @@ main{max-width:1300px}
     if (!armed) { armed = 1; btn.textContent = "Tap again to clear"; setTimeout(function () { armed = 0; btn.textContent = "Clear the board"; }, 3500); return; }
     Object.keys(prev).forEach(function (k) { RBSync.reset(k); });
   };
+  for (var m = 1; m <= 24; m++) $("#markTeam").add(new Option("Team " + m, m));
+  function mark(on) {
+    var n = $("#markTeam").value, msg = $("#markMsg");
+    RBSync.mark(n, on).then(function () {
+      msg.className = "msg ok"; msg.textContent = "Team " + n + (on ? " marked as done." : ": override removed.") + " The board updates in a few seconds.";
+    }, function () { msg.className = "msg no"; msg.textContent = "Couldn't reach the board. Try again."; });
+  }
+  $("#markDone").onclick = function () { mark(true); };
+  $("#markUndo").onclick = function () { mark(false); };
   $("#music").onclick = function () {
     var box = $("#player"), btn = $("#music");
     if (box.firstChild) { box.textContent = ""; btn.textContent = "🎵 Play music"; return; }
