@@ -22,7 +22,7 @@ window.RACE_MSGS = {
     }
   },
 
-  welcome: { from: "rb", body: "Welcome to the Bat Lab, Team {{TEAM}}! 🦇 I'll text you updates as you fly. ECHO is waiting for you!", delay: 14 },
+  welcome: { from: "rb", body: "Welcome to the Bat Lab, Team {{TEAM}}! 🦇 I'll text you updates as you fly. ECHO is waiting for you, and your partner has the control tower!", delay: 14 },
 
   // sent a few seconds after a level is cleared
   onSolve: {
@@ -30,7 +30,7 @@ window.RACE_MSGS = {
     2: { from: "chancellor", subject: "Nice work with the flight logs, {{NAME}}", body: "Data tells a story, and you just read it. Keep going with courage, compassion, joy, and yes. See you at the finish line!" },
     3: { from: "rb", body: "Mission Control is LIVE!! 🖥️ HTML = skeleton, CSS = skin, JavaScript = brain. Engine room is next 🐍" },
     4: { from: "chancellor", subject: "Almost there, Riverbats", body: "Python is only the beginning. One more flight to go. You've got this, Team {{TEAM}}!" },
-    5: { from: "rb", body: "Calibration complete!! ✨ One last lock. Grab your Mission Log, because the flight plan is almost yours." }
+    5: { from: "rb", body: "Calibration complete!! ✨ One last lock. Grab your Mission Log and get ready for your partner's takeoff clearance!" }
   },
   // a second message a few seconds after the first, so they stack up
   onSolveExtra: {

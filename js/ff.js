@@ -38,7 +38,7 @@
   }
   function badge() { $("#inboxBadge").textContent = S.unread; $("#inboxBadge").hidden = !S.unread; }
   function pa(body) {
-    var m = { from: "Air Traffic Control", body: body }; S.inbox = S.inbox.concat([m]).slice(-20); S.unread++; save(); badge(); sfx("pa");
+    var m = { from: "Tower Radio", body: body }; S.inbox = S.inbox.concat([m]).slice(-20); S.unread++; save(); badge(); sfx("pa");
     var el = msgEl(m); el.classList.add("pop"); el.title = "Tap to close"; el.onclick = function () { el.remove(); }; $("#toasts").appendChild(el);
     while ($("#toasts").children.length > 2) $("#toasts").firstChild.remove();
     setTimeout(function () { el.remove(); }, 9000);
@@ -52,6 +52,14 @@
   $("#themeBtn").onclick = function () { var on = document.documentElement.classList.toggle("light"); try { localStorage.setItem("rb26_theme", on ? "light" : "dark"); } catch (e) {} label(); };
   $("#muteBtn").onclick = function () { muted = !muted; try { localStorage.setItem("rb26_muted", muted ? "1" : "0"); } catch (e) {} label(); if (!muted) sfx("pa"); };
 
+  /* the boarding code stays stowed until the player asks, so neighbours can't peek */
+  function stow(hide) {
+    $("#boardingCode").textContent = hide ? "✈ ✈ ✈ ✈ ✈" : atob(C.boardingCode);
+    $("#boardingCode").dataset.stowed = hide ? "1" : "";
+    $("#stowBtn").textContent = hide ? "🎫 Retrieve clearance" : "🧳 Stow in overhead bin";
+  }
+  $("#stowBtn").onclick = function () { ctx(); stow(!$("#boardingCode").dataset.stowed); sfx(); };
+
   /* ---------- navigation ---------- */
   function render() {
     ["s0", "s1", "s2", "s3", "s4", "gate"].forEach(function (id) { $("#" + id).hidden = id !== SCREEN[S.step]; });
@@ -59,18 +67,18 @@
     $("#barTeam").textContent = "Team " + S.team;
     var c = CARDS[S.step];
     if (c) { $("#gateTag").textContent = c[0]; $("#gateText").innerHTML = "Find the <b>" + c[0] + "</b> card in the room and type its code. Walk, don't talk!"; $("#cardIn").value = ""; $("#cardMsg").textContent = ""; }
-    if (S.step === 7) { $("#boardingCode").textContent = atob(C.boardingCode); $("#boardLink").hidden = !RBSync.on; }
+    if (S.step === 7) { stow(true); $("#boardLink").hidden = !RBSync.on; }
     scrollTo(0, 0);
   }
   var SAY = {
-    1: "Attention, Team {T}: all bags must be scanned before RB 27 can leave.",
-    3: "The departure board is scrambled. Passengers are getting restless!",
-    5: "Gate change! The control tower page has crashed. Rebuild it now.",
-    7: "RB 27 is cleared for takeoff. Outstanding work, controller."
+    1: "E-echo here… my memory is scrambled, and so is the baggage scanner. Team {T}, clear those bags before RB {T} can leave.",
+    3: "ECHO: the departure board caught my glitch too. Your partner is working on my memory in the lab. Fix that board!",
+    5: "ECHO: last system! Rebuild the tower page so I can guide R.B. out.",
+    7: "RB {T} has a runway. Now your partner needs your clearance and the flight plan. Outstanding work, controller."
   };
   function go(n) {
     S.step = n; save(); render(); sfx("win");
-    if (SAY[n]) setTimeout(function () { pa(SAY[n].replace("{T}", S.team)); }, 900);
+    if (SAY[n]) setTimeout(function () { pa(SAY[n].replace(/\{T\}/g, S.team)); }, 900);
     if (n === 7) { $("#plane").classList.add("go"); sfx("takeoff"); }
   }
   $("#startBtn").onclick = function () { ctx(); go(1); };
@@ -137,10 +145,34 @@
 
   /* ---------- 3: control tower ---------- */
   var GOOD = ["<!DOCTYPE html>", "<html>", "<head>", "<title>Control Tower</title>", "<style> h1 { color: gold; } </style>", "</head>", "<body>", "<h1>Control Tower</h1>", "<button>Clear for takeoff</button>", "</body>", "</html>"];
-  var DECOY = ["<h1>Control Tower<h1>", "<buton>Clear for takeoff</button>", "<style> h1 { colour = gold } </style>", "</haed>"];
-  var items = GOOD.concat(DECOY).map(function (t, i) { return { id: "L" + i, text: t }; });
+  var items = GOOD.map(function (t, i) { return { id: "L" + i, text: t }; });
   var expected = GOOD.map(function (t, i) { return (i === 3 || i === 4) ? ["L3", "L4"] : ["L" + i]; });
   var ord = DnD.ordering({ pool: $("#ffOrdPool"), slots: $("#ffSlots"), items: items, expected: expected, msg: $("#ffOrdMsg") });
+  /* live preview: draws only what a well-built page would show, so mistakes are visible */
+  function preview() {
+    var lines = Array.prototype.map.call($("#ffSlots").querySelectorAll(".slot"), function (s) { var c = s.querySelector(".chip"); return c ? c.textContent : ""; });
+    function at(t) { return lines.indexOf(t); }
+    function inside(i, open, close) { var a = at(open), b = at(close); return a >= 0 && i > a && (b < 0 || i < b); }
+    var title = at(GOOD[3]), style = at(GOOD[4]), notes = [];
+    var titled = title >= 0 && inside(title, "<head>", "</head>"), gold = style >= 0 && inside(style, "<head>", "</head>");
+    $("#pvTab").textContent = "🗂 " + (titled ? "Control Tower" : "untitled tab");
+    var page = $("#pvPage"); page.innerHTML = "";
+    lines.forEach(function (t, i) {
+      if (t !== GOOD[7] && t !== GOOD[8]) return;
+      if (!inside(i, "<body>", "</body>")) { notes.push("Something visible isn't inside the body."); return; }
+      var el = document.createElement(t === GOOD[7] ? "h4" : "span"); el.textContent = t === GOOD[7] ? "Control Tower" : "Clear for takeoff";
+      el.className = t === GOOD[7] ? (gold ? "gold" : "") : "pvbtn"; page.appendChild(el);
+    });
+    if (lines[0] && lines[0] !== GOOD[0]) notes.push("The first line should tell the browser this is HTML.");
+    if (title >= 0 && !titled) notes.push("The tab title belongs in the head.");
+    if (style >= 0 && !gold) notes.push("The style belongs in the head.");
+    if (at("</head>") >= 0 && at("<body>") >= 0 && at("</head>") > at("<body>")) notes.push("Close the head before the body starts.");
+    if (at("</html>") >= 0 && lines.slice(at("</html>") + 1).join("")) notes.push("Nothing goes after </html>.");
+    $("#pvNotes").innerHTML = "";
+    notes.filter(function (n, i) { return notes.indexOf(n) === i; }).forEach(function (n) { var li = document.createElement("li"); li.textContent = "⚠️ " + n; $("#pvNotes").appendChild(li); });
+  }
+  new MutationObserver(preview).observe($("#ffSlots"), { childList: true, subtree: true });
+  preview();
   $("#ffOrdCheck").onclick = function () { ctx(); if (!ord.check()) return; $("#ffOrdCheck").disabled = true; setTimeout(function () { if (S.step === 5) go(6); }, 1500); };
 
   /* ---------- facilitator hub ---------- */
