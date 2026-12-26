@@ -47,3 +47,5 @@ button.b:disabled{opacity:.6}
 #thanks .card div{font-size:90px;margin:14px 0}
 #thanks button{opacity:.7}
 @media(max-width:620px){#apps{grid-template-columns:repeat(2,1fr)}.seatback{margin:8px;border-width:8px}}
+#stage video.cam{height:auto;max-height:70vh;object-fit:contain}
+#stage canvas.booth{width:auto;height:auto;max-width:100%;max-height:75vh}

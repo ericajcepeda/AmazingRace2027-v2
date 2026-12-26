@@ -417,3 +417,4 @@ html.light #level1 .chat{background:rgba(255,255,255,.82)}
 .mock .m-f{background:#2a1b4a; color:#d9ccff; font-size:12px; text-align:center}
 .mock .mz.hl{box-shadow:0 0 0 4px #ffb000, 0 0 14px #ffb000; position:relative; z-index:1}
 @media (max-width:700px){.wirewrap{grid-template-columns:1fr}}
+.boardlink{display:block;text-align:center;padding:10px 14px;border-radius:12px;background:#ffd400;color:#111;font-weight:800;text-decoration:none}

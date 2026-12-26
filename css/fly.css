@@ -53,7 +53,8 @@ body.landed>header, body.landed>main, body.landed>#toasts, body.landed>#inbox{di
 .teamphoto{border:2px dashed var(--line); border-radius:14px; padding:12px; margin:12px 0; text-align:center}
 .camwrap{position:relative; max-width:460px; margin:0 auto 8px}
 .camwrap video,.camwrap img{display:block; width:100%; border-radius:12px; background:#000}
-.camwrap video{transform:scaleX(-1); aspect-ratio:4/3; object-fit:cover}
+.camwrap video{transform:scaleX(-1)}
+.camwrap video,.camwrap img{height:auto; max-height:70vh; object-fit:contain}
 .camwrap [hidden]{display:none!important}
 .camwrap b{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:110px; color:#fff; text-shadow:0 0 24px #000}
 #thanks{position:fixed; inset:0; z-index:9400; background:#0b0816; display:flex; align-items:center; justify-content:center; padding:16px}
