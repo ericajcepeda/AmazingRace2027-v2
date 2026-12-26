@@ -2,6 +2,17 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.12.1] - 2026-12-25
+### Added
+- "Open departures board" button in the facilitator gear panel.
+
+### Fixed
+- Team and booth photos keep the camera's own shape instead of being cropped.
+- Game-over messages wrap inside their box.
+
+### Changed
+- Patch Panel needs every square used.
+
 ## [2.12.0] - 2026-12-25
 ### Added
 - Fast Forward starts with a required team photo with a framed caption for the departure board.
