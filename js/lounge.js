@@ -9,6 +9,12 @@
   if (!cleared) $("#done .tick").textContent = "✋";
   $("#back").textContent = cleared ? "My clearance" : "Back to the puzzle";
 
+  var STAFF = /[?&]staff=1/.test(location.search);
+  if (STAFF) {
+    $("#done").classList.remove("wait"); $("#done .tick").textContent = "📸";
+    $("#doneTitle").textContent = "STAFF PHOTO BOOTH"; $("#doneWho").textContent = "For facilitators · photos go to the departures photo wall";
+    $("#back").textContent = "Departures board"; $("#back").href = "board.html";
+  }
   $("#helloName").textContent = (S && S.name) || "racer";
   function theme() { $("#themeBtn").textContent = document.documentElement.classList.contains("light") ? "🌙 Dark mode" : "☀️ Light mode"; }
   $("#themeBtn").onclick = function () { var on = document.documentElement.classList.toggle("light"); try { localStorage.setItem("rb26_theme", on ? "light" : "dark"); } catch (e) {} theme(); };
@@ -21,6 +27,17 @@
   function score(t) { $("#score").textContent = t; }
   function button(text, fn) { var b = document.createElement("button"); b.type = "button"; b.className = "b"; b.textContent = text; b.onclick = fn; return b; }
   function rnd(a, b) { return a + Math.random() * (b - a); }
+  /* emoji sit differently in every font, so measure the drawn pixels once and center on those */
+  var glyphs = {};
+  function glyph(ch, size) {
+    var key = ch + size; if (glyphs[key]) return glyphs[key];
+    var d = Math.ceil(size * 2.4), c = document.createElement("canvas"); c.width = c.height = d;
+    var x = c.getContext("2d"); x.font = size + "px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText(ch, d / 2, d / 2);
+    var p = x.getImageData(0, 0, d, d).data, l = d, r = 0, t = d, b = 0;
+    for (var i = 3; i < p.length; i += 4) if (p[i] > 40) { var px = (i >> 2) % d, py = Math.floor((i >> 2) / d); l = Math.min(l, px); r = Math.max(r, px); t = Math.min(t, py); b = Math.max(b, py); }
+    return (glyphs[key] = r < l ? { c: c, x: d / 2, y: d / 2 } : { c: c, x: (l + r + 1) / 2, y: (t + b + 1) / 2 });
+  }
+  function centered(x, ch, px, py, size) { var g = glyph(ch, Math.round(size)); x.drawImage(g.c, px - g.x, py - g.y); }
   function emoji(x, ch, px, py, size, rot) { x.save(); x.translate(px, py); if (rot) x.rotate(rot); x.font = size + "px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText(ch, 0, 0); x.restore(); }
 
   /* end-of-game box: long messages wrap so every word stays on the dark background */
@@ -324,12 +341,12 @@
         function at(c) { return [120 + (c % N + .5) * s, 10 + (Math.floor(c / N) + .5) * s]; }
         x.lineCap = x.lineJoin = "round";
         paths.forEach(function (p, i) { if (p.length < 2) return; [[s * .34, KINDS[i][1]], [s * .08, "rgba(255,255,255,.55)"]].forEach(function (st) { x.lineWidth = st[0]; x.strokeStyle = st[1]; x.beginPath(); p.forEach(function (c, k) { var a = at(c); k ? x.lineTo(a[0], a[1]) : x.moveTo(a[0], a[1]); }); x.stroke(); }); });
-        ends.forEach(function (e, i) { e.forEach(function (c) { var a = at(c); x.fillStyle = KINDS[i][1]; x.beginPath(); x.arc(a[0], a[1], s * .38, 0, 7); x.fill(); emoji(x, KINDS[i][0], a[0], a[1], s * .4); }); });
+        ends.forEach(function (e, i) { e.forEach(function (c) { var a = at(c); x.fillStyle = KINDS[i][1]; x.beginPath(); x.arc(a[0], a[1], s * .38, 0, 7); x.fill(); centered(x, KINDS[i][0], a[0], a[1], s * .4); }); });
         if (done) { x.fillStyle = "#000b"; x.fillRect(150, 165, 340, 90); x.fillStyle = "#7ef0d0"; x.textAlign = "center"; x.font = "bold 26px sans-serif"; x.fillText("✓ Network online!", 320, 205); x.fillStyle = "#fff"; x.font = "16px sans-serif"; x.fillText("Tap for the next panel", 320, 235); }
       }
     };
   }
 
-  window.Lounge = { S: S, stage: stage, score: score, button: button, emoji: emoji, rnd: rnd, light: light, arcade: arcade,
+  window.Lounge = { S: S, staff: STAFF, stage: stage, score: score, button: button, emoji: emoji, rnd: rnd, light: light, arcade: arcade,
     games: { flap: flap, basket: basket, launch: launch, lanes: lanes, match: match, stacker: stacker, patch: patch } };
 })();

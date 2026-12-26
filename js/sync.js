@@ -52,6 +52,14 @@
       es.addEventListener("put", on); es.addEventListener("patch", on);
       es.onerror = function () { status(false); };
     },
-    reset: function (n) { last = {}; return base ? req("DELETE", "/" + n) : Promise.resolve(); }
+    /* clears a team's race, but leaves any staff photo stored in that slot */
+    reset: function (n) { last = {}; return base ? req("PATCH", "/" + n, { aRole: null, start: null, rb: null, ff: null, done: null, photo: null, booth: null, flap: null }) : Promise.resolve(); },
+    /* staff photos sit beside the team data, one per slot, so the database rules don't need changing */
+    staffPhoto: function (data) {
+      return window.RBSync.all().then(function (d) {
+        for (var n = 24; n > 0; n--) if (!(d[n] && d[n].staff)) return window.RBSync.photo(n, data, "staff");
+        throw new Error("staff photos full");
+      });
+    }
   };
 })();

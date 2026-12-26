@@ -42,11 +42,11 @@
     var count = document.createElement("b"); count.hidden = true; wrap.appendChild(count);
     var view = document.createElement("canvas"); view.className = "booth"; view.hidden = true; stage.appendChild(view);
     var shoot = row(), borders = row(), extras = row(), actions = row(); borders.hidden = extras.hidden = actions.hidden = true;
-    function draw() { out = compose(shots, border, stickers); view.width = out.width; view.height = out.height; view.getContext("2d").drawImage(out, 0, 0); send.disabled = false; send.textContent = "✈ Send to departures"; }
+    function draw() { out = compose(shots, border, stickers); view.width = out.width; view.height = out.height; view.getContext("2d").drawImage(out, 0, 0); send.disabled = false; send.textContent = "📤 SEND TO FACILITATOR"; }
     var snap = button("📸 Start (4 photos)", function () {
       if (!v.videoWidth) return; snap.disabled = true; shots = [];
       (function next() {
-        if (!alive) return; if (shots.length === 4) { wrap.hidden = shoot.hidden = true; view.hidden = borders.hidden = extras.hidden = actions.hidden = false; $("#how").textContent = "Pick a border, add stickers and drag them where you like."; return draw(); }
+        if (!alive) return; if (shots.length === 4) { wrap.hidden = shoot.hidden = true; view.hidden = borders.hidden = extras.hidden = actions.hidden = false; $("#how").textContent = "Pick a border and add stickers. Then tap SEND TO FACILITATOR."; return draw(); }
         $("#how").textContent = "Photo " + (shots.length + 1) + " of 4. Strike a pose!";
         P.countdown(count, 3).then(function () { if (!alive) return; shots.push(P.grab(v)); next(); });
       })();
@@ -58,13 +58,12 @@
     view.onpointerdown = function (e) { var p = at(e); for (var i = stickers.length - 1; i >= 0; i--) if (Math.hypot(stickers[i].x - p.x, stickers[i].y - p.y) < 110) { held = stickers[i]; view.setPointerCapture(e.pointerId); break; } };
     view.onpointermove = function (e) { if (!held) return; var p = at(e); held.x = p.x; held.y = p.y; draw(); };
     view.onpointerup = function () { held = null; };
-    var canSend = !!(window.RBSync && RBSync.on && S && S.team);
-    var send = button("✈ Send to departures", function () {
+    var canSend = !!(window.RBSync && RBSync.on && (L.staff || (S && S.team)));
+    var send = button("📤 SEND TO FACILITATOR", function () {
       send.disabled = true; send.textContent = "Sending…";
-      RBSync.photo(S.team, P.forBoard(out), "booth").then(function () { send.textContent = "✓ Sent! A facilitator will put it up."; }, function () { send.disabled = false; send.textContent = "Couldn't send. Try again"; });
+      (L.staff ? RBSync.staffPhoto(P.forBoard(out)) : RBSync.photo(S.team, P.forBoard(out), "booth")).then(function () { send.textContent = "✓ SENT! A facilitator will put it up."; $("#how").textContent = "Sent! Your photo is waiting for a facilitator."; }, function () { send.disabled = false; send.textContent = "Couldn't send. Try again"; });
     });
-    send.hidden = !canSend; actions.appendChild(send);
-    actions.appendChild(button("⬇ Save photo", function () { var a = document.createElement("a"); a.href = out.toDataURL("image/jpeg", .93); a.download = "riverbat-booth-team-" + ((S && S.team) || "") + ".jpg"; a.click(); }));
+    actions.className = "row sendbar"; stage.insertBefore(actions, view); send.className = "b send"; send.hidden = !canSend; actions.appendChild(send);
     actions.appendChild(button("↺ Retake", function () { stickers = []; view.hidden = borders.hidden = extras.hidden = actions.hidden = true; wrap.hidden = shoot.hidden = false; snap.disabled = false; }));
     function no() { $("#how").textContent = "The camera isn't available on this computer. Try another app."; snap.hidden = true; wrap.hidden = true; }
     P.camera(v).then(function (s) { if (!alive) return P.stop(s); stream = s; }, no);
@@ -227,4 +226,5 @@
     $("#apps").appendChild(b);
   });
   $("#homeBtn").onclick = home;
+  if (L.staff) { $("#homeBtn").hidden = true; $("#apps").children[1].click(); }
 })();
