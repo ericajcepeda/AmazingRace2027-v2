@@ -49,3 +49,10 @@ button.b:disabled{opacity:.6}
 @media(max-width:620px){#apps{grid-template-columns:repeat(2,1fr)}.seatback{margin:8px;border-width:8px}}
 #stage video.cam{height:auto;max-height:70vh;object-fit:contain}
 #stage canvas.booth{width:auto;height:auto;max-width:100%;max-height:75vh}
+#stage canvas.booth{max-height:60vh}
+#stage .row.sendbar{justify-content:center;gap:10px;margin:6px 0 12px}
+#stage .row.sendbar[hidden],#homeBtn[hidden]{display:none}
+#stage button.b.send{flex:1 1 320px;max-width:520px;font-size:22px;padding:18px;border-radius:40px;background:#3ee08f;color:#06281a;border:4px solid #fff;box-shadow:0 8px 24px #0008;animation:sendpulse 1.2s ease-in-out infinite}
+#stage button.b.send[hidden]{display:none}
+#stage button.b.send:disabled{animation:none;opacity:1;background:#ffd98a}
+@keyframes sendpulse{50%{box-shadow:0 0 0 10px #3ee08f55,0 8px 24px #0008}}

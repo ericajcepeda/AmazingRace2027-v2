@@ -1,0 +1,30 @@
+/* One facilitator hub look for every page. It stays the same in light and dark mode. */
+#hubBtn{position:fixed;left:10px;bottom:10px;z-index:120;width:38px;height:38px;padding:0;border-radius:50%;background:#2a1252;color:#fff;border:2px solid #ffd98a;opacity:.45;font-size:18px;cursor:pointer;box-shadow:none}
+#hubBtn:hover{opacity:1}
+#hub{position:fixed;inset:0;z-index:400;background:rgba(9,3,24,.8);display:grid;place-items:center;padding:14px}
+#hub[hidden]{display:none!important}
+#hub .hub-card{width:min(94vw,520px);max-height:92vh;overflow:auto;background:#1b0c38;color:#fff;border:2px solid #7a3fb8;border-radius:22px;padding:0 0 14px;box-shadow:0 24px 70px #000c;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;text-align:left}
+#hub .hub-top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(120deg,#4d1979,#7a3fb8);padding:14px 18px;border-bottom:4px solid #ffd98a}
+#hub .hub-top b{display:block;font-size:19px}
+#hub .hub-top small{display:block;letter-spacing:.14em;text-transform:uppercase;font-size:11px;color:#ffd98a}
+#hub form,#hub section{margin:12px 14px 0}
+#hub section{background:#ffffff0f;border:1px solid #ffffff1f;border-radius:16px;padding:12px}
+#hub h4{margin:0 0 10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#ffd98a}
+#hub .hub-status{margin:12px 18px 0;color:#d9ccf5;font-size:13px}
+#hub .hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:0}
+#hub .hub-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+#hub button,#hub a.hbtn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;margin:0;width:auto;padding:8px 14px;border-radius:12px;border:0;background:#fff;color:#2a1252;font:700 14px/1.25 system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:none}
+#hub .hub-grid>*{width:100%;box-sizing:border-box}
+#hub button:hover,#hub a.hbtn:hover{background:#ffd98a;color:#2a1252}
+#hub a.boardlink{background:#ffd400;color:#111}
+#hub button.warn{background:transparent;color:#ffb4c0;border:2px solid #ff8095}
+#hub button.warn:hover{background:#ff8095;color:#2a0a14}
+#hub button[hidden]{display:none}
+#hub input[type=password],#hub select{min-height:42px;box-sizing:border-box;border-radius:12px;border:2px solid #7a3fb8;background:#fff;color:#2a1252;padding:6px 12px;font-size:14px}
+#hub input[type=password],#hub select{flex:1;min-width:0}
+#hub input[type=file]{color:#fff;max-width:100%}
+#hub label{font-weight:700}
+#hub .msg{margin-top:8px}
+#hub .msg:empty{display:none}
+#hub .msg.ok{color:#7ef0b0}#hub .msg.no{color:#ff9aaa}
+#hubCamBox video{display:block;width:100%;max-height:240px;object-fit:contain;margin-top:10px;border-radius:12px;background:#000;transform:scaleX(-1)}
