@@ -2,7 +2,7 @@
 (function () {
   function camera(video) {
     if (!navigator.mediaDevices) return Promise.reject(new Error("no camera"));
-    return navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 } } }).then(function (s) { video.srcObject = s; return s; });
+    return navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1440 } } }).then(function (s) { video.srcObject = s; return s; });
   }
   function stopCamera(s) { if (s) s.getTracks().forEach(function (t) { t.stop(); }); }
   function countdown(el, n) {
@@ -41,18 +41,21 @@
     x.lineJoin = "round"; x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 14; x.shadowOffsetY = 6; x.strokeStyle = "#fff"; x.lineWidth = 14; x.stroke();
     x.shadowColor = "transparent"; x.fillStyle = g; x.fill(); x.restore();
   }
+  /* the frame is sized around the photo, so nothing is cropped or zoomed */
   function teamFrame(shot) {
-    var c = document.createElement("canvas"); c.width = 1600; c.height = 1200; var x = c.getContext("2d");
-    var g = x.createLinearGradient(0, 0, 1600, 1200); g.addColorStop(0, "#2a0a52"); g.addColorStop(.55, "#4d1979"); g.addColorStop(1, "#7a3fb8"); x.fillStyle = g; x.fillRect(0, 0, 1600, 1200);
-    cover(x, shot, 60, 60, 1480, 860, 28);
-    x.strokeStyle = "#ffd98a"; x.lineWidth = 10; round(x, 60, 60, 1480, 860, 28); x.stroke(); x.strokeStyle = "rgba(255,255,255,.6)"; x.lineWidth = 3; round(x, 22, 22, 1556, 1156, 40); x.stroke();
-    x.fillStyle = "#fff"; fit(x, "#StartHereGetThere", 800, 1030, 100, 1200);
-    x.fillStyle = "#ffd98a"; fit(x, "The Amazing Race: Riverbat Edition 2027", 800, 1095, 48, 1100);
-    x.fillStyle = "#e9dcff"; fit(x, "Software Development and Computer Science", 800, 1152, 40, 1100, "600");
-    sticker(x, "bat", 150, 1050, 170, -.15); sticker(x, "plane", 1455, 1045, 150, .75); sticker(x, "heart", 1470, 120, 110, .2); sticker(x, "heart", 125, 120, 80, -.25);
+    var wide = shot.width >= shot.height, pw = wide ? 1480 : Math.round(1400 * shot.width / shot.height), ph = wide ? Math.round(1480 * shot.height / shot.width) : 1400;
+    var W = Math.max(pw + 120, 1200), H = ph + 340, mid = W / 2, base = 60 + ph;
+    var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
+    var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#2a0a52"); g.addColorStop(.55, "#4d1979"); g.addColorStop(1, "#7a3fb8"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    cover(x, shot, mid - pw / 2, 60, pw, ph, 28);
+    x.strokeStyle = "#ffd98a"; x.lineWidth = 10; round(x, mid - pw / 2, 60, pw, ph, 28); x.stroke(); x.strokeStyle = "rgba(255,255,255,.6)"; x.lineWidth = 3; round(x, 22, 22, W - 44, H - 44, 40); x.stroke();
+    x.fillStyle = "#fff"; fit(x, "#StartHereGetThere", mid, base + 110, 100, W - 520);
+    x.fillStyle = "#ffd98a"; fit(x, "The Amazing Race: Riverbat Edition 2027", mid, base + 175, 48, W - 420);
+    x.fillStyle = "#e9dcff"; fit(x, "Software Development and Computer Science", mid, base + 232, 40, W - 420, "600");
+    sticker(x, "bat", 140, base + 130, 160, -.15); sticker(x, "plane", W - 140, base + 125, 140, .75); sticker(x, "heart", W - 120, 120, 100, .2); sticker(x, "heart", 120, 120, 76, -.25);
     return c;
   }
-  /* the copy that goes to the departures board */
-  function forBoard(c) { var s = document.createElement("canvas"); s.width = 1280; s.height = Math.round(1280 * c.height / c.width); var x = s.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(c, 0, 0, s.width, s.height); return s.toDataURL("image/jpeg", .84); }
+  /* the copy that goes to the departures board (longest side 1280) */
+  function forBoard(c) { var k = Math.min(1, 1280 / Math.max(c.width, c.height)), s = document.createElement("canvas"); s.width = Math.round(c.width * k); s.height = Math.round(c.height * k); var x = s.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(c, 0, 0, s.width, s.height); return s.toDataURL("image/jpeg", .84); }
   window.RBPhoto = { camera: camera, stop: stopCamera, countdown: countdown, grab: grab, cover: cover, round: round, fit: fit, sticker: sticker, teamFrame: teamFrame, forBoard: forBoard };
 })();

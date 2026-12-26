@@ -16,19 +16,22 @@
   /* drop an official logo file in img/ and its border uses it; until then the name is written out */
   BORDERS.forEach(function (b) { if (!b.logo) return; var i = new Image(); i.onload = function () { b.img = i; }; i.src = b.logo; });
   function compose(shots, b, stickers) {
-    var c = document.createElement("canvas"); c.width = 1600; c.height = 1200; var x = c.getContext("2d");
-    var g = x.createLinearGradient(0, 0, 1600, 1200); g.addColorStop(0, b.a); g.addColorStop(1, b.b); x.fillStyle = g; x.fillRect(0, 0, 1600, 1200);
-    x.globalAlpha = .16; for (var i = 0; i < 40; i++) P.sticker(x, b.motif, (i % 8) * 220 + (Math.floor(i / 8) % 2) * 110, Math.floor(i / 8) * 290 + 20, 70, (i % 3 - 1) * .3); x.globalAlpha = 1;
+    /* four cells the same shape as the photos, so nothing is cropped */
+    var f = shots[0], wide = f.width >= f.height, cw = wide ? 745 : Math.round(900 * f.width / f.height), ch = wide ? Math.round(745 * f.height / f.width) : 900;
+    var W = Math.max(cw * 2 + 110, 1300), H = ch * 2 + 320, mid = W / 2;
+    var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
+    var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, b.a); g.addColorStop(1, b.b); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.globalAlpha = .16; for (var i = 0; i < 8 * (Math.ceil(H / 290) + 1); i++) P.sticker(x, b.motif, (i % 8) * 220 + (Math.floor(i / 8) % 2) * 110, Math.floor(i / 8) * 290 + 20, 70, (i % 3 - 1) * .3); x.globalAlpha = 1;
     shots.forEach(function (s, i) {
-      var l = 45 + (i % 2) * 765, t = 165 + Math.floor(i / 2) * 460;
-      P.cover(x, s, l, t, 745, 440, 22); x.strokeStyle = "#fff"; x.lineWidth = 8; P.round(x, l, t, 745, 440, 22); x.stroke();
+      var l = i % 2 ? mid + 10 : mid - 10 - cw, t = 165 + Math.floor(i / 2) * (ch + 20);
+      P.cover(x, s, l, t, cw, ch, 22); x.strokeStyle = "#fff"; x.lineWidth = 8; P.round(x, l, t, cw, ch, 22); x.stroke();
     });
-    x.strokeStyle = b.line; x.lineWidth = 12; P.round(x, 18, 18, 1564, 1164, 34); x.stroke();
+    x.strokeStyle = b.line; x.lineWidth = 12; P.round(x, 18, 18, W - 36, H - 36, 34); x.stroke();
     x.fillStyle = "#fff";
-    if (b.img) { var k = Math.min(900 / b.img.width, 110 / b.img.height); x.drawImage(b.img, 800 - b.img.width * k / 2, 90 - b.img.height * k / 2, b.img.width * k, b.img.height * k); }
-    else P.fit(x, b.title, 800, 120, 84, 1240);
-    P.fit(x, "#StartHereGetThere  ·  The Amazing Race: Riverbat Edition 2027", 800, 1140, 44, 1360);
-    P.sticker(x, b.motif, 95, 92, 105, -.2); P.sticker(x, b.motif, 1505, 92, 105, .2);
+    if (b.img) { var k = Math.min(900 / b.img.width, 110 / b.img.height); x.drawImage(b.img, mid - b.img.width * k / 2, 90 - b.img.height * k / 2, b.img.width * k, b.img.height * k); }
+    else P.fit(x, b.title, mid, 120, 84, W - 360);
+    P.fit(x, "#StartHereGetThere  ·  The Amazing Race: Riverbat Edition 2027", mid, H - 60, 44, W - 160);
+    P.sticker(x, b.motif, 95, 92, 105, -.2); P.sticker(x, b.motif, W - 95, 92, 105, .2);
     stickers.forEach(function (s) { P.sticker(x, s.k, s.x, s.y, 190, s.r); });
     return c;
   }
@@ -37,9 +40,9 @@
     var wrap = document.createElement("div"); wrap.className = "camwrap"; stage.appendChild(wrap);
     var v = document.createElement("video"); v.className = "cam"; v.autoplay = v.playsInline = v.muted = true; wrap.appendChild(v);
     var count = document.createElement("b"); count.hidden = true; wrap.appendChild(count);
-    var view = document.createElement("canvas"); view.width = 1600; view.height = 1200; view.hidden = true; stage.appendChild(view);
+    var view = document.createElement("canvas"); view.className = "booth"; view.hidden = true; stage.appendChild(view);
     var shoot = row(), borders = row(), extras = row(), actions = row(); borders.hidden = extras.hidden = actions.hidden = true;
-    function draw() { out = compose(shots, border, stickers); view.getContext("2d").drawImage(out, 0, 0); send.disabled = false; send.textContent = "✈ Send to departures"; }
+    function draw() { out = compose(shots, border, stickers); view.width = out.width; view.height = out.height; view.getContext("2d").drawImage(out, 0, 0); send.disabled = false; send.textContent = "✈ Send to departures"; }
     var snap = button("📸 Start (4 photos)", function () {
       if (!v.videoWidth) return; snap.disabled = true; shots = [];
       (function next() {
@@ -49,9 +52,9 @@
       })();
     }); shoot.appendChild(snap);
     BORDERS.forEach(function (b, i) { var el = button(b.name, function () { border = b; Array.prototype.forEach.call(borders.children, function (n) { n.classList.remove("on"); }); el.classList.add("on"); draw(); }); if (!i) el.classList.add("on"); borders.appendChild(el); });
-    [["heart", "💜 Heart"], ["bat", "🦇 Bat"], ["plane", "✈ Plane"]].forEach(function (s) { extras.appendChild(button("+ " + s[1], function () { if (stickers.length >= 12) return; var n = stickers.length; stickers.push({ k: s[0], x: 500 + (n % 4) * 200, y: 600 + (n % 3) * 90, r: (n % 3 - 1) * .2 }); draw(); })); });
+    [["heart", "💜 Heart"], ["bat", "🦇 Bat"], ["plane", "✈ Plane"]].forEach(function (s) { extras.appendChild(button("+ " + s[1], function () { if (stickers.length >= 12) return; var n = stickers.length; stickers.push({ k: s[0], x: view.width * (.3 + (n % 4) * .13), y: view.height * (.45 + (n % 3) * .08), r: (n % 3 - 1) * .2 }); draw(); })); });
     extras.appendChild(button("Undo sticker", function () { stickers.pop(); draw(); }));
-    function at(e) { var r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) * 1600 / r.width, y: (e.clientY - r.top) * 1200 / r.height }; }
+    function at(e) { var r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) * view.width / r.width, y: (e.clientY - r.top) * view.height / r.height }; }
     view.onpointerdown = function (e) { var p = at(e); for (var i = stickers.length - 1; i >= 0; i--) if (Math.hypot(stickers[i].x - p.x, stickers[i].y - p.y) < 110) { held = stickers[i]; view.setPointerCapture(e.pointerId); break; } };
     view.onpointermove = function (e) { if (!held) return; var p = at(e); held.x = p.x; held.y = p.y; draw(); };
     view.onpointerup = function () { held = null; };
@@ -210,7 +213,7 @@
     ["Bug Blaster", "Aim and launch", "🎯", ["#2f9a5a", "#0b3a22"], "Pull the bat back, line up the dots and let go.", function () { return arcade(G.launch); }],
     ["Riverbat Match", "Line up three", "💜", ["#b0459b", "#3d0f4f"], "Tap two neighbors to swap them. Line up three.", G.match],
     ["Campus Stack", "Fill the rows", "🧱", ["#d0453b", "#4d0f1e"], "Arrows move and turn, space drops. ★ courage ♥ compassion ☀ joy ✓ yes", function () { return arcade(G.stacker, 360, 640); }],
-    ["Patch Panel", "Wire the network", "🔌", ["#14929a", "#06323f"], "Drag a cable between each matching pair. Cables can't cross.", function () { return arcade(G.patch); }],
+    ["Patch Panel", "Wire the network", "🔌", ["#14929a", "#06323f"], "Drag a cable between each matching pair. Cables can't cross, and every square must be used.", function () { return arcade(G.patch); }],
     ["Shuttle Rush", "Dodge traffic", "🚍", ["#3a7bd5", "#12275c"], "Left and right arrows to dodge traffic. Or tap a side.", function () { return arcade(G.lanes({ hero: "🚍", stuff: ["🚘", "🚖", "🚔"], ground: "#2f5a46", road: "#33333d" })); }],
     ["ACC TV", "Watch in your seat", "📺", ["#6b2fa8", "#1d0838"], "Pick a video.", tv]
   ];

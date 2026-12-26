@@ -23,6 +23,16 @@
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function emoji(x, ch, px, py, size, rot) { x.save(); x.translate(px, py); if (rot) x.rotate(rot); x.font = size + "px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText(ch, 0, 0); x.restore(); }
 
+  /* end-of-game box: long messages wrap so every word stays on the dark background */
+  function banner(x, W, H, msg) {
+    x.font = "bold 24px sans-serif"; var max = Math.min(W - 60, 460), lines = [""];
+    msg.split(" ").forEach(function (word) { var i = lines.length - 1, next = lines[i] ? lines[i] + " " + word : word; if (lines[i] && x.measureText(next).width > max) lines.push(word); else lines[i] = next; });
+    var bw = Math.max(240, Math.max.apply(null, lines.map(function (l) { return x.measureText(l).width; })) + 40), bh = lines.length * 30 + 52, top = H / 2 - bh / 2;
+    x.fillStyle = "#000d"; x.fillRect(W / 2 - bw / 2, top, bw, bh); x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "alphabetic";
+    lines.forEach(function (l, i) { x.fillText(l, W / 2, top + 34 + i * 30); });
+    x.font = "16px sans-serif"; x.fillText("Tap to play again", W / 2, top + bh - 14);
+  }
+
   /* shared canvas loop: a game gives reset(), step(dt, x), and down/move/up/key */
   function arcade(make, W, H) {
     W = W || 640; H = H || 420;
@@ -39,7 +49,7 @@
     function frame(t) {
       var dt = Math.min(.033, (t - last) / 1000 || .016); last = t;
       if (!over) g.step(dt, x);
-      if (over) { x.fillStyle = "#000a"; x.fillRect(W / 2 - 170, H / 2 - 45, 340, 90); x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "bold 26px sans-serif"; x.fillText(over, W / 2, H / 2 - 5); x.font = "16px sans-serif"; x.fillText("Tap to play again", W / 2, H / 2 + 25); }
+      if (over) banner(x, W, H, over);
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
@@ -270,10 +280,11 @@
       }
       var count = Math.min(KINDS.length, N), len = Math.floor(path.length / count), p = 0; ends = [];
       for (var c = 0; c < count; c++) { var seg = path.slice(p, c === count - 1 ? path.length : p + len); ends.push([seg[0], seg[seg.length - 1]]); p += len; }
-      paths = ends.map(function () { return []; }); active = -1; done = false; hud();
+      paths = ends.map(function () { return []; }); active = -1; done = false; hud(); $("#how").textContent = "Drag a cable between each matching pair. Cables can't cross, and every square must be used.";
     }
     function joined(i) { var p = paths[i]; return p.length > 1 && ends[i].indexOf(p[0]) >= 0 && ends[i].indexOf(p[p.length - 1]) >= 0 && p[0] !== p[p.length - 1]; }
-    function hud() { api.score("Panel " + level + " · " + (ends ? ends.filter(function (e, i) { return joined(i); }).length : 0) + "/" + (ends ? ends.length : 0) + " cables"); }
+    function hud() { api.score("Panel " + level + " · " + (ends ? ends.filter(function (e, i) { return joined(i); }).length : 0) + "/" + (ends ? ends.length : 0) + " cables · " + filled() + "/" + N * N + " squares"); }
+    function filled() { return paths ? paths.reduce(function (n, p) { return n + p.length; }, 0) : 0; }
     function cell(pt) { var s = 400 / N, cx = Math.floor((pt.x - 120) / s), cy = Math.floor((pt.y - 10) / s); return cx < 0 || cy < 0 || cx >= N || cy >= N ? -1 : cy * N + cx; }
     function endOf(c) { for (var i = 0; i < ends.length; i++) if (ends[i].indexOf(c) >= 0) return i; return -1; }
     function extend(c) {
@@ -302,7 +313,10 @@
           extend(Math.abs(dx) >= Math.abs(dy) ? last + Math.sign(dx) : last + Math.sign(dy) * N); if (paths[active].length === before) break;
         }
       },
-      up: function () { active = -1; if (!done && ends.every(function (e, i) { return joined(i); })) done = true; },
+      up: function () {
+        active = -1; if (done || !ends.every(function (e, i) { return joined(i); })) return;
+        if (filled() === N * N) done = true; else $("#how").textContent = "All connected, but some squares are empty. Reroute a cable so every square is used.";
+      },
       step: function (dt, x) {
         var l = light(), s = 400 / N; x.fillStyle = l ? "#e8e2f7" : "#10101c"; x.fillRect(0, 0, 640, 420);
         x.fillStyle = l ? "#fff" : "#1b1d2e"; x.fillRect(120, 10, 400, 400);
