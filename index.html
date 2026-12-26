@@ -9,6 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦇</text></svg>">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/fly.css">
+<link rel="stylesheet" href="css/hub.css">
 </head>
 <body>
 <canvas id="confetti"></canvas>
@@ -249,27 +250,40 @@
 <button id="hubBtn" title="Facilitator hub" aria-label="Facilitator hub">⚙</button>
 <div id="hub" hidden role="dialog" aria-label="Facilitator hub">
   <div class="hub-card">
-    <div class="row" style="justify-content:space-between"><h3 style="margin:0">⚙ Facilitator Hub</h3><button class="ghost small" id="hubClose" type="button">Close</button></div>
+    <div class="hub-top"><div><b>⚙ Facilitator Hub</b><small>Roadblock computer</small></div><button type="button" id="hubClose">Close</button></div>
     <form id="hubLogin" autocomplete="off">
-      <p class="lead">Facilitators only. Enter the hub code.</p>
-      <div class="row"><input type="password" id="hubCode" placeholder="Hub code" autocomplete="off"><button type="submit">Unlock</button></div>
+      <p>Facilitators only. Enter the hub code.</p>
+      <div class="hub-row"><input type="password" id="hubCode" placeholder="Hub code" autocomplete="off"><button type="submit">Unlock</button></div>
       <div class="msg" id="hubMsg"></div>
     </form>
     <div id="hubPanel" hidden>
-      <p class="lead" id="hubStatus"></p>
-      <div class="hub-grid">
-        <a class="boardlink" href="board.html" target="_blank" rel="noopener">✈ Open departures board</a>
-        <div class="row"><label for="hubLevel"><b>Jump to</b></label>
+      <p class="hub-status" id="hubStatus"></p>
+      <section><h4>Race day setup</h4>
+        <div class="hub-grid">
+          <button type="button" id="hubCam">📷 Allow &amp; test camera</button>
+          <a class="hbtn" href="lounge.html?staff=1" target="_blank" rel="noopener">📸 Staff photo booth</a>
+          <a class="hbtn boardlink" href="board.html" target="_blank" rel="noopener">✈ Departures board</a>
+        </div>
+        <div id="hubCamBox"></div><div class="msg" id="hubCamMsg"></div>
+      </section>
+      <section><h4>Help this team</h4>
+        <div class="hub-row"><label for="hubLevel">Jump to</label>
           <select id="hubLevel"><option value="1">Level 1 · AI</option><option value="2">Level 2 · Data</option><option value="3">Level 3 · Front End</option><option value="4">Level 4 · Back End</option><option value="5">Level 5 · Game Programming</option></select>
-          <button type="button" id="hubJump" class="small">Go</button></div>
-        <button type="button" id="hubSkip">⏭ Skip current level</button>
-        <button type="button" id="hubFinal" class="ghost">🏁 Jump to the final screen (fragments)</button>
-        <button type="button" id="hubDone" class="ghost">🎉 Show the success screen</button>
-        <button type="button" id="hubNext">🔁 Next team (keeps the board)</button>
-        <button type="button" id="hubReset" class="ghost">♻ Reset this team</button>
-        <button type="button" id="hubLock" class="ghost small">Lock hub</button>
-      </div>
-      <div class="msg" id="hubNote"></div>
+          <button type="button" id="hubJump">Go</button></div>
+        <div class="hub-grid">
+          <button type="button" id="hubSkip">⏭ Skip current level</button>
+          <button type="button" id="hubFinal">🏁 Final screen</button>
+          <button type="button" id="hubDone">🎉 Show the success screen</button>
+        </div>
+      </section>
+      <section><h4>Start over</h4>
+        <div class="hub-grid">
+          <button type="button" id="hubNext">🔁 Next team (keeps the board)</button>
+          <button type="button" id="hubReset" class="warn">♻ Reset this team</button>
+          <button type="button" id="hubLock">🔒 Lock hub</button>
+        </div>
+        <div class="msg" id="hubNote"></div>
+      </section>
     </div>
   </div>
 </div>
@@ -310,5 +324,6 @@
     });
   })();
 </script>
+<script src="js/hubtools.js"></script>
 </body>
 </html>

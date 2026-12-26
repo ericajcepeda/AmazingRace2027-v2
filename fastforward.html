@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/airport.css">
 <link rel="stylesheet" href="css/fly.css">
+<link rel="stylesheet" href="css/hub.css">
 </head>
 <body>
 <canvas id="confetti"></canvas>
@@ -99,11 +100,35 @@ button.onclick = function () {
 <div id="thanks" hidden><div class="seatback"><small>Software Development &amp; Computer Science Airlines</small><h2>Thanks for flying with us</h2><div class="bigplane">🛬</div><button type="button" class="ghost small" id="thanksBack">Back</button></div></div>
 <div id="toasts"></div>
 <button id="hubBtn" title="Facilitator hub">⚙</button>
-<div id="hub" hidden><div class="hub-card">
-  <div class="row" style="justify-content:space-between"><h3 style="margin:0">⚙ Facilitator Hub</h3><button class="ghost small" id="hubClose">Close</button></div>
-  <form id="hubLogin" autocomplete="off" class="row"><input type="password" id="hubCode" placeholder="Hub code"><button>Unlock</button></form>
-  <div id="hubPanel" class="hub-grid" hidden><a class="boardlink" href="board.html" target="_blank" rel="noopener">✈ Open departures board</a><button id="hubSkip">⏭ Skip current step</button><button id="hubNext">🔁 Next team (keeps the board)</button><button class="ghost" id="hubReset">♻ Reset this team</button></div>
-</div></div>
+<div id="hub" hidden role="dialog" aria-label="Facilitator hub">
+  <div class="hub-card">
+    <div class="hub-top"><div><b>⚙ Facilitator Hub</b><small>Fast Forward computer</small></div><button type="button" id="hubClose">Close</button></div>
+    <form id="hubLogin" autocomplete="off">
+      <p>Facilitators only. Enter the hub code.</p>
+      <div class="hub-row"><input type="password" id="hubCode" placeholder="Hub code" autocomplete="off"><button type="submit">Unlock</button></div>
+      <div class="msg" id="hubMsg"></div>
+    </form>
+    <div id="hubPanel" hidden>
+      <section><h4>Race day setup</h4>
+        <div class="hub-grid">
+          <button type="button" id="hubCam">📷 Allow &amp; test camera</button>
+          <a class="hbtn" href="lounge.html?staff=1" target="_blank" rel="noopener">📸 Staff photo booth</a>
+          <a class="hbtn boardlink" href="board.html" target="_blank" rel="noopener">✈ Departures board</a>
+        </div>
+        <div id="hubCamBox"></div><div class="msg" id="hubCamMsg"></div>
+      </section>
+      <section><h4>Help this team</h4>
+        <div class="hub-grid"><button type="button" id="hubSkip">⏭ Skip current step</button></div>
+      </section>
+      <section><h4>Start over</h4>
+        <div class="hub-grid">
+          <button type="button" id="hubNext">🔁 Next team (keeps the board)</button>
+          <button type="button" id="hubReset" class="warn">♻ Reset this team</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
 <script src="js/util.js"></script>
 <script src="js/config.js"></script>
 <script src="js/sync.js"></script>
@@ -111,5 +136,6 @@ button.onclick = function () {
 <script src="js/dnd.js"></script>
 <script src="js/ff.js"></script>
 <script src="js/curio.js"></script>
+<script src="js/hubtools.js"></script>
 </body>
 </html>

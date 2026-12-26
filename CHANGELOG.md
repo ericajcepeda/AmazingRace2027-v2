@@ -2,6 +2,23 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.13.0] - 2026-12-25
+### Added
+- One facilitator hub design on the Roadblock, Fast Forward and departures screens.
+- "Allow & test camera" button for the setup crew.
+- Staff photo booth for facilitators.
+
+### Changed
+- Departures screen is split: flight board on one side, photo wall (four at a time) on the other.
+- Photo booth has one large "Send to facilitator" button.
+- Clearing or resetting keeps staff photos.
+
+### Removed
+- Photo booth download button.
+
+### Fixed
+- Patch Panel icons are centered in their circles.
+
 ## [2.12.1] - 2026-12-25
 ### Added
 - "Open departures board" button in the facilitator gear panel.

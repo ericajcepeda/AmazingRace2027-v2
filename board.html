@@ -6,10 +6,21 @@
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/airport.css">
 <style>
 body{background:#0b0d10}
-main{max-width:1300px}
+main{max-width:none;padding:12px 16px}
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;max-width:1300px;margin:0 auto}
+.split.on{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
+.board{container-type:inline-size}
+#wall h2{margin:0;background:#4d1979;color:#fff;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;font-size:clamp(13px,1.5vw,22px);padding:10px 16px;border-radius:10px 10px 0 0;text-align:center}
+#wall[hidden]{display:none}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;height:calc(100vh - 150px);min-height:420px;background:#111316;padding:10px;border-radius:0 0 10px 10px}
+#grid.n1,#grid.n2{grid-template-columns:minmax(0,1fr)}
+#grid figure{margin:0;display:flex;flex-direction:column;min-height:0;background:#fff;border-radius:12px;padding:8px 8px 4px;animation:fadein .7s ease}
+#grid img{flex:1;min-height:0;width:100%;object-fit:contain}
+#grid figcaption{color:#22134a;font-weight:800;text-align:center;font-size:clamp(11px,1vw,16px);padding-top:4px}
+@media (max-width:900px){.split.on{grid-template-columns:minmax(0,1fr)}#grid{height:80vh}}
 .sign{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#ffcc00;color:#111;padding:10px 18px;border-radius:10px 10px 0 0;font-family:var(--mono)}
 .sign h1{margin:0;font-size:clamp(22px,3.4vw,44px);letter-spacing:.18em;color:#111;background:none;-webkit-text-fill-color:#111}
-.fids{background:#111316;border:6px solid #23272d;border-top:0;border-radius:0 0 10px 10px;padding:10px 14px;overflow-x:auto;font-family:var(--mono);font-size:clamp(10px,1.35vw,19px);box-shadow:0 18px 40px #0008}
+.fids{background:#111316;border:6px solid #23272d;border-top:0;border-radius:0 0 10px 10px;padding:10px 14px;overflow-x:auto;font-family:var(--mono);font-size:clamp(8px,1.62cqw,19px);box-shadow:0 18px 40px #0008}
 .frow{display:grid;grid-template-columns:repeat(4,max-content);justify-content:space-between;column-gap:1.2em;padding:3px 0;border-bottom:1px solid #23272d}
 .frow.head{color:#ffcc00;letter-spacing:.14em;text-transform:uppercase;font-size:.8em;border-bottom:2px solid #ffcc00}
 .frow span{display:flex;gap:2px}
@@ -20,39 +31,61 @@ main{max-width:1300px}
 .frow i.flip{animation:flip .5s ease}
 .empty{color:#8b929c;padding:18px 4px;text-transform:uppercase;letter-spacing:.14em}
 .foot{color:#8b929c;font-family:var(--mono)}
-#show{margin:14px auto 0;text-align:center}#show figcaption{color:#ffcc00;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}#show img{max-width:100%;max-height:60vh;border-radius:14px;box-shadow:0 14px 40px #000a;animation:fadein .8s ease}@keyframes fadein{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
-#queue div{display:flex;align-items:center;gap:8px;margin-top:8px}#queue img{width:110px;border-radius:6px}
-.hub-card{max-height:92vh;overflow:auto}
+@keyframes fadein{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+#queue .q{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}#queue img{width:110px;border-radius:6px}
 #jet{position:fixed;left:0;top:0;width:64px;height:64px;pointer-events:none;z-index:20;shape-rendering:crispEdges}
 #player iframe{display:block;margin-top:10px;width:min(360px,100%);aspect-ratio:16/9;border:0;border-radius:10px}
 </style>
+<link rel="stylesheet" href="css/hub.css">
 </head>
 <body>
 <main>
+  <div class="split" id="split">
+  <div class="board">
   <div class="sign"><h1>✈ DEPARTURES</h1></div>
   <div class="fids">
     <div class="frow head" id="head"></div>
     <div id="rows"></div>
     <div class="empty" id="empty">Waiting for the first flight to check in…</div>
   </div>
-  <figure id="show" hidden><figcaption>See our passengers · #StartHereGetThere</figcaption><img id="showImg" alt="Race passengers"></figure>
+  </div>
+  <aside id="wall" hidden><h2>See our passengers · #StartHereGetThere</h2><div id="grid"></div></aside>
+  </div>
   <p class="foot" id="scores"></p>
   <p class="foot">Mission Control · <span id="count"></span> <span id="conn" class="msg no"></span></p>
 </main>
 <button id="hubBtn" title="Facilitator hub" aria-label="Facilitator hub">⚙</button>
-<div id="hub" hidden role="dialog" aria-label="Facilitator hub"><div class="hub-card">
-  <div class="row" style="justify-content:space-between"><h3 style="margin:0">⚙ Facilitator Hub</h3><button class="ghost small" id="hubClose" type="button">Close</button></div>
-  <form id="hubLogin" autocomplete="off" class="row"><input type="password" id="hubCode" placeholder="Hub code" autocomplete="off"><button>Unlock</button></form>
-  <div class="msg" id="hubMsg"></div>
-  <div id="hubPanel" hidden>
-    <div class="row"><button type="button" id="music">🎵 Play music</button> <button type="button" class="ghost" id="clear">Clear the board</button></div>
-    <div class="row" style="margin-top:10px"><label for="markTeam">Team</label> <select id="markTeam"></select> <button type="button" id="markDone">Mark as done</button> <button type="button" class="ghost" id="markUndo">Undo</button></div>
-    <div class="msg" id="markMsg"></div>
-    <div class="row" style="margin-top:10px"><label for="pics">📷 See our passengers: add photos</label> <input type="file" id="pics" accept="image/*" multiple> <button type="button" class="ghost" id="picsOff">Remove photos</button></div>
-    <div id="queue"></div>
-    <div id="player"></div>
+<div id="hub" hidden role="dialog" aria-label="Facilitator hub">
+  <div class="hub-card">
+    <div class="hub-top"><div><b>⚙ Facilitator Hub</b><small>Departures screen</small></div><button type="button" id="hubClose">Close</button></div>
+    <form id="hubLogin" autocomplete="off">
+      <p>Facilitators only. Enter the hub code.</p>
+      <div class="hub-row"><input type="password" id="hubCode" placeholder="Hub code" autocomplete="off"><button type="submit">Unlock</button></div>
+      <div class="msg" id="hubMsg"></div>
+    </form>
+    <div id="hubPanel" hidden>
+      <section><h4>Race day setup</h4>
+        <div class="hub-grid">
+          <button type="button" id="hubCam">📷 Allow &amp; test camera</button>
+          <a class="hbtn" href="lounge.html?staff=1" target="_blank" rel="noopener">📸 Staff photo booth</a>
+          <button type="button" id="music">🎵 Play music</button>
+        </div>
+        <div id="hubCamBox"></div><div class="msg" id="hubCamMsg"></div>
+        <div id="player"></div>
+      </section>
+      <section><h4>Teams</h4>
+        <div class="hub-row"><label for="markTeam">Team</label> <select id="markTeam"></select> <button type="button" id="markDone">Mark as done</button> <button type="button" id="markUndo">Undo</button></div>
+        <div class="msg" id="markMsg"></div>
+        <div class="hub-grid"><button type="button" id="clear" class="warn">Clear the board</button></div>
+      </section>
+      <section><h4>Photo wall</h4>
+        <div id="queue"></div>
+        <div class="hub-row"><label for="pics">Add from this computer</label> <input type="file" id="pics" accept="image/*" multiple></div>
+        <div class="hub-grid"><button type="button" id="picsOff">Take all photos off the wall</button></div>
+      </section>
+    </div>
   </div>
-</div></div>
+</div>
 <svg id="jet" viewBox="0 0 16 16" aria-hidden="true"></svg>
 <script src="js/util.js"></script><script src="js/config.js"></script><script src="js/sync.js"></script>
 <script>
@@ -83,11 +116,13 @@ main{max-width:1300px}
     return ["RB " + two(n), rb, ff, status];
   }
   var TONE = { Landed: "st-landed", Holding: "st-hold", Departed: "st-flight", Boarding: "st-board" };
+  /* a slot holding only a staff photo is not a team */
+  function racing(t) { return Object.keys(t).some(function (k) { return k !== "staff"; }); }
   function draw(data) {
-    var keys = Object.keys(data).sort(function (a, b) { return (data[a].start || 0) - (data[b].start || 0) || a - b; });
+    var keys = Object.keys(data).filter(function (k) { return racing(data[k]); }).sort(function (a, b) { return (data[a].start || 0) - (data[b].start || 0) || a - b; });
     $("#count").textContent = keys.length + " team" + (keys.length === 1 ? "" : "s") + " checked in";
     $("#empty").hidden = keys.length > 0;
-    Object.keys(prev).forEach(function (k) { if (!data[k]) { prev[k].remove(); delete prev[k]; } });
+    Object.keys(prev).forEach(function (k) { if (keys.indexOf(k) < 0) { prev[k].remove(); delete prev[k]; } });
     keys.forEach(function (k, at) {
       var c = cells(+k, data[k]), el = prev[k] || (prev[k] = row());
       if ($("#rows").children[at] !== el) $("#rows").insertBefore(el, $("#rows").children[at] || null);
@@ -110,7 +145,7 @@ main{max-width:1300px}
   $("#clear").onclick = function () {
     var btn = $("#clear");
     if (!armed) { armed = 1; btn.textContent = "Tap again to clear"; setTimeout(function () { armed = 0; btn.textContent = "Clear the board"; }, 3500); return; }
-    Object.keys(prev).forEach(function (k) { RBSync.reset(k); });
+    Object.keys(prev).forEach(function (k) { RBSync.reset(k).catch(function () {}); });
   };
   for (var m = 1; m <= 24; m++) $("#markTeam").add(new Option("Team " + m, m));
   function mark(on) {
@@ -121,17 +156,33 @@ main{max-width:1300px}
   }
   $("#markDone").onclick = function () { mark(true); };
   $("#markUndo").onclick = function () { mark(false); };
-  /* passenger photos come from this computer and are never uploaded; a reload clears them */
-  var pics = [], at = 0, timer = 0;
-  var sent = {}, okd = {}, shown = "";
-  var KINDS = { photo: "team photo", booth: "photo booth" };
+  /* photos added from this computer are never uploaded; a reload clears them */
+  var pics = [], sent = {}, okd = {}, order = [], shown = "", nextAt = 0, turn = 0, timer = 0;
+  var KINDS = { photo: "team photo", booth: "photo booth", staff: "staff photo" };
   try { okd = JSON.parse(localStorage.getItem("rb26_photos_ok")) || {}; } catch (e) {}
-  function all() { return pics.concat(Object.keys(sent).filter(function (n) { return okd[n] === RBU.hn(sent[n]); }).map(function (n) { return sent[n]; })); }
-  function next() { var l = all(), im = $("#showImg"); if (!l.length) return; im.style.animation = "none"; void im.offsetWidth; im.style.animation = ""; im.src = l[at++ % l.length]; }
+  function caption(n) { var p = n.split("/"); return p[1] === "staff" ? "Our SD&CS crew" : "Team " + p[0] + " · " + KINDS[p[1]]; }
+  function all() {
+    return pics.map(function (u) { return { src: u, cap: "Our passengers" }; }).concat(Object.keys(sent).filter(function (n) { return okd[n] === RBU.hn(sent[n]); }).map(function (n) { return { src: sent[n], cap: caption(n) }; }));
+  }
+  function card(p) {
+    var f = document.createElement("figure"), im = new Image(), c = document.createElement("figcaption");
+    im.src = p.src; im.alt = p.cap; c.textContent = p.cap; f.appendChild(im); f.appendChild(c); return f;
+  }
+  /* four on the wall at once, newest first; with more than four, one card changes every few seconds */
   function showPics() {
-    var l = all(), sig = l.map(function (u) { return u.length + u.slice(-24); }).join();
-    if (sig === shown) return; shown = sig;
-    clearInterval(timer); at = 0; $("#show").hidden = !l.length; next(); if (l.length > 1) timer = setInterval(next, 5000);
+    var list = all(), by = {}; list.forEach(function (p) { by[p.src] = p; });
+    var fresh = list.filter(function (p) { return order.indexOf(p.src) < 0; }).map(function (p) { return p.src; });
+    order = fresh.concat(order.filter(function (u) { return by[u]; }));
+    var sig = order.map(function (u) { return u.length + u.slice(-24); }).join(); if (sig === shown) return; shown = sig;
+    var grid = $("#grid"), n = Math.min(4, order.length); grid.textContent = ""; grid.className = "n" + n;
+    $("#wall").hidden = !n; $("#split").classList.toggle("on", !!n);
+    for (var i = 0; i < n; i++) grid.appendChild(card(by[order[i]]));
+    clearInterval(timer); nextAt = n; turn = 0;
+    if (order.length > 4) timer = setInterval(function () {
+      var showing = Array.prototype.map.call(grid.querySelectorAll("img"), function (im) { return im.getAttribute("src"); }), u;
+      do { u = order[nextAt++ % order.length]; } while (showing.indexOf(u) >= 0);
+      var k = turn++ % 4; grid.replaceChild(card(by[u]), grid.children[k]);
+    }, 4000);
   }
   /* photos sent from the seatback screens wait here until a facilitator taps Show */
   function gather(d) {
@@ -148,7 +199,7 @@ main{max-width:1300px}
     Object.keys(sent).forEach(function (n) {
       var row = document.createElement("div"), img = new Image(), label = document.createElement("span"), on = okd[n] === RBU.hn(sent[n]);
       var team = n.split("/")[0], kind = n.split("/")[1];
-      img.src = sent[n]; img.alt = "Photo from team " + team; label.textContent = "Team " + team + " · " + KINDS[kind];
+      row.className = "q"; img.src = sent[n]; img.alt = caption(n); label.textContent = kind === "staff" ? "Staff photo" : caption(n);
       var show = document.createElement("button"); show.type = "button"; show.textContent = on ? "✓ Showing · hide" : "Show";
       show.onclick = function () { if (on) delete okd[n]; else okd[n] = RBU.hn(sent[n]); try { localStorage.setItem("rb26_photos_ok", JSON.stringify(okd)); } catch (e) {} queue(); showPics(); };
       var del = document.createElement("button"); del.type = "button"; del.className = "ghost"; del.textContent = "Delete";
@@ -186,5 +237,6 @@ main{max-width:1300px}
   if (RBSync.on) watch(); else $("#conn").textContent = "Not connected yet: add your Firebase URL in js/config.js (see SETUP.md).";
 })();
 </script>
+<script src="js/hubtools.js"></script>
 </body>
 </html>
