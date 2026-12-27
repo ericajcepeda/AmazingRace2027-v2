@@ -2,6 +2,21 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.14.0] - 2026-12-25
+### Added
+- Level 3 Stage 4: software development life cycle project tickets.
+- Departures: clock, live indicator, landing chime and highlight, full screen, recap, save all photos.
+- Sound effects for boarding, scanning, radar, clearance and landing.
+- Final approach sequence, shared mission statement, landing notice for Fast Forward.
+- Flight View follows the Roadblock partner's level: ground, climb, cruise, landing.
+- Phone layouts for the puzzles, pop-ups and departures board.
+
+### Fixed
+- "Landed" now needs the judge's code and a finished Fast Forward.
+- A slow picture no longer stalls the Level 1 chat.
+- Partner and no-talking rules use the same wording everywhere.
+- Patch Panel has Next and Clear buttons, and they respond on the first tap after a swipe.
+
 ## [2.13.0] - 2026-12-25
 ### Added
 - One facilitator hub design on the Roadblock, Fast Forward and departures screens.

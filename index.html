@@ -55,7 +55,8 @@
     <button id="beginBtn" disabled>Start the flight ✦</button>
   </div>
   <div class="msg" id="beginMsg"></div>
-  <p class="hintline">👥 Two partners, two computers: pick the <b>same team number</b>. One takes the 🚫 <b>Roadblock</b>, the other the ⏩ <b>Fast Forward</b>. After that, no talking until the end!</p>
+  <p class="mission">✈ <b>Flight RB 2027</b> is grounded after an overnight system failure. 🚫 <b>Bat Lab Systems Engineer</b> repairs ECHO and recovers the five flight fragments. ⏩ <b>Air Traffic Controller</b> repairs the airport systems and clears the runway. Neither of you can land it alone.</p>
+  <p class="hintline">👥 Two partners, two computers: pick the <b>same team number</b>. <b>Partner A</b> picks a path (🚫 <b>Roadblock</b> or ⏩ <b>Fast Forward</b>) and <b>Partner B</b> gets the other. 🤫 Talk until your team photo is taken. After that, no talking: you may silently hand over your Takeoff Clearance card, but never share answers.</p>
   </div>
 </section>
 
@@ -148,6 +149,17 @@
       <div class="pool dz" id="sortPool"></div>
       <div class="buckets" id="sortBuckets"></div>
       <div class="row" style="margin-top:10px"><button id="sortCheck">Check layers</button></div><div class="msg" id="sortMsg"></div>
+    </div>
+  <div class="stage locked" id="sdlc">
+      <h3>Stage 4 · Project recovery</h3>
+      <p><b>ECHO:</b> Our airport's baggage tracking app was meant to launch tonight, but the team mixed up its project tickets. Which phase does each task belong to?</p>
+      <p>📘 <b>SDLC Field Manual</b> · the Software Development Life Cycle</p>
+      <div class="manual"><div><b>1. Planning</b>Decide the project's purpose and scope.</div><div><b>2. Analysis</b>Understand what users need.</div><div><b>3. Design</b>Plan how it will look and work.</div><div><b>4. Development</b>Build the software.</div><div><b>5. Testing</b>Check that it works correctly.</div><div><b>6. Deployment</b>Release it for use.</div><div><b>7. Maintenance</b>Fix and improve it after release.</div></div>
+      <p class="hintline">👆 Drag each ticket into its phase (or tap a ticket, then tap a phase).</p>
+      <div class="pool dz" id="sdlcPool"></div>
+      <div class="buckets" id="sdlcBuckets"></div>
+      <div class="row" style="margin-top:10px"><button id="sdlcCheck">Check project tickets</button></div>
+      <div class="msg" id="sdlcMsg"></div>
     </div>
 
   </div>

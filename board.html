@@ -20,7 +20,7 @@ main{max-width:none;padding:12px 16px}
 @media (max-width:900px){.split.on{grid-template-columns:minmax(0,1fr)}#grid{height:80vh}}
 .sign{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#ffcc00;color:#111;padding:10px 18px;border-radius:10px 10px 0 0;font-family:var(--mono)}
 .sign h1{margin:0;font-size:clamp(22px,3.4vw,44px);letter-spacing:.18em;color:#111;background:none;-webkit-text-fill-color:#111}
-.fids{background:#111316;border:6px solid #23272d;border-top:0;border-radius:0 0 10px 10px;padding:10px 14px;overflow-x:auto;font-family:var(--mono);font-size:clamp(8px,1.62cqw,19px);box-shadow:0 18px 40px #0008}
+.fids{background:#111316;border:6px solid #23272d;border-top:0;border-radius:0 0 10px 10px;padding:10px 14px;overflow-x:auto;font-family:var(--mono);font-size:clamp(7px,1.42cqw,19px);box-shadow:0 18px 40px #0008}
 .frow{display:grid;grid-template-columns:repeat(4,max-content);justify-content:space-between;column-gap:1.2em;padding:3px 0;border-bottom:1px solid #23272d}
 .frow.head{color:#ffcc00;letter-spacing:.14em;text-transform:uppercase;font-size:.8em;border-bottom:2px solid #ffcc00}
 .frow span{display:flex;gap:2px}
@@ -30,6 +30,22 @@ main{max-width:none;padding:12px 16px}
 .st-flight i{color:#7ec8ff!important}.st-hold i{color:#ffa94d!important}.st-landed i{color:#6ee7a0!important}.st-board i{color:#ffcc00!important}
 .frow i.flip{animation:flip .5s ease}
 .empty{color:#8b929c;padding:18px 4px;text-transform:uppercase;letter-spacing:.14em}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;font-size:14px}
+.tools b{font-size:clamp(16px,2vw,28px)}
+.tools button{background:#111;color:#ffcc00;border:0;border-radius:8px;padding:6px 10px;font:700 13px var(--mono);cursor:pointer;width:auto;margin:0;box-shadow:none}
+#conn.up{color:#0a6b2d;font-weight:800}#conn.lost{color:#a30015;font-weight:800}
+.frow.just{background:#1f6f45;animation:pulse 1s ease-in-out 6}
+@keyframes pulse{50%{background:#0f3d26}}
+#recap{position:fixed;inset:0;z-index:300;background:#0b0620f5;color:#fff;display:grid;place-items:center;text-align:center;font-family:var(--mono);font-size:clamp(16px,2.4vw,30px);overflow:auto;padding:20px}
+#recap[hidden]{display:none}
+#recap h2{color:#ffcc00}#recap p{margin:8px 0}
+@media(max-width:700px){
+  .sign{flex-wrap:wrap}.tools{justify-content:flex-start}.tools button{min-height:40px}
+  .frow.head{display:none}
+  #rows .frow{grid-template-columns:auto auto;justify-content:space-between;row-gap:4px;padding:8px 0;font-size:9px}
+  #rows .frow span:nth-child(1){grid-area:1/1}#rows .frow span:nth-child(4){grid-area:1/2}#rows .frow span:nth-child(2){grid-area:2/1}#rows .frow span:nth-child(3){grid-area:2/2}
+  #rows .frow span{gap:1px}
+}
 .foot{color:#8b929c;font-family:var(--mono)}
 @keyframes fadein{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 #queue .q{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}#queue img{width:110px;border-radius:6px}
@@ -42,7 +58,7 @@ main{max-width:none;padding:12px 16px}
 <main>
   <div class="split" id="split">
   <div class="board">
-  <div class="sign"><h1>✈ DEPARTURES</h1></div>
+  <div class="sign"><h1>✈ DEPARTURES</h1><div class="tools"><b id="clock"></b><span id="conn" class="lost">● Connecting…</span><button type="button" id="sound">🔕 Chime off</button><button type="button" id="full">⛶ Full screen</button></div></div>
   <div class="fids">
     <div class="frow head" id="head"></div>
     <div id="rows"></div>
@@ -52,7 +68,7 @@ main{max-width:none;padding:12px 16px}
   <aside id="wall" hidden><h2>See our passengers · #StartHereGetThere</h2><div id="grid"></div></aside>
   </div>
   <p class="foot" id="scores"></p>
-  <p class="foot">Mission Control · <span id="count"></span> <span id="conn" class="msg no"></span></p>
+  <p class="foot">Mission Control · <span id="count" hidden></span><span id="nIn">0</span> checked in · <span id="nRoute">0</span> en route · <span id="nDown">0</span> landed</p>
 </main>
 <button id="hubBtn" title="Facilitator hub" aria-label="Facilitator hub">⚙</button>
 <div id="hub" hidden role="dialog" aria-label="Facilitator hub">
@@ -81,19 +97,22 @@ main{max-width:none;padding:12px 16px}
       <section><h4>Photo wall</h4>
         <div id="queue"></div>
         <div class="hub-row"><label for="pics">Add from this computer</label> <input type="file" id="pics" accept="image/*" multiple></div>
+        <div class="hub-grid"><button type="button" id="saveAll">⬇ Save all photos (zip)</button><button type="button" id="recapBtn">🏆 End-of-event recap</button></div>
+        <div class="msg" id="saveMsg"></div>
         <div class="hub-grid"><button type="button" id="picsOff">Take all photos off the wall</button></div>
       </section>
     </div>
   </div>
 </div>
+<div id="recap" hidden><div><h2>Flight RB 2027 · Recap</h2><div id="recapList"></div><p>Thanks for flying with SD&amp;CS Airlines ✈</p><button type="button" id="recapClose">Close</button></div></div>
 <svg id="jet" viewBox="0 0 16 16" aria-hidden="true"></svg>
-<script src="js/util.js"></script><script src="js/config.js"></script><script src="js/sync.js"></script>
+<script src="js/util.js"></script><script src="js/config.js"></script><script src="js/sync.js"></script><script src="js/zip.js"></script>
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); }, prev = {};
   var RB = ["Gate", "Lvl 1 · AI", "Lvl 2 · Data", "Lvl 3 · Web", "Lvl 4 · Python", "Lvl 5 · Game", "Flight plan"];
   var FF = ["Check-in", "Baggage", "Baggage card", "Departures", "Security card", "Tower", "Gate card", "Cleared ✓"];
-  var W = [5, 14, 13, 8], HEAD = ["Flight", "Roadblock", "Fast Forward", "Remarks"];
+  var W = [5, 14, 13, 14], HEAD = ["Flight", "Roadblock", "Fast Forward", "Remarks"];
   function tiles(el, text, width) {
     text = String(text).toUpperCase();
     while (el.children.length < width) el.appendChild(document.createElement("i"));
@@ -108,16 +127,30 @@ main{max-width:none;padding:12px 16px}
     var s = document.createElement("span"); s.style.width = "calc(" + W[i] + " * 1.31em + " + (W[i] - 1) * 2 + "px)"; s.textContent = h; $("#head").appendChild(s);
   });
   function two(n) { return n < 10 ? "0" + n : "" + n; }
+  function landed(t) { return !!(t.done || (t.rb && t.rb.done && t.ff && t.ff.done)); }
   function cells(n, t) {
     if (t.done) return ["RB " + two(n), "Complete ✓", "Cleared ✓", "Landed"];
-    var rb = t.rb ? (t.rb.done ? "Complete ✓" : RB[t.rb.level] || "Gate") : "—";
+    var finished = t.rb && (t.rb.done || t.rb.wait);
+    var rb = t.rb ? (finished ? "Complete ✓" : RB[t.rb.level] || "Gate") : "—";
     var ff = t.ff ? FF[t.ff.step] : "—";
-    var status = t.rb && t.rb.done ? "Landed" : t.ff && t.ff.done ? "Holding" : (t.rb && t.rb.level > 1) || (t.ff && t.ff.step > 1) ? "Departed" : "Boarding";
+    var status = landed(t) ? "Landed" : t.rb && t.rb.wait ? "Awaiting judge" : (t.rb && t.rb.done) || (t.ff && t.ff.done) ? "Holding" : (t.rb && t.rb.level > 1) || (t.ff && t.ff.step > 1) ? "Departed" : "Boarding";
     return ["RB " + two(n), rb, ff, status];
   }
-  var TONE = { Landed: "st-landed", Holding: "st-hold", Departed: "st-flight", Boarding: "st-board" };
+  var TONE = { "Awaiting judge": "st-hold", Landed: "st-landed", Holding: "st-hold", Departed: "st-flight", Boarding: "st-board" };
   /* a slot holding only a staff photo is not a team */
   function racing(t) { return Object.keys(t).some(function (k) { return k !== "staff"; }); }
+  /* a new landing lights up its row and chimes; teams already landed when the page opens stay quiet */
+  var down = null, latest = {}, actx = null, soundOn = false;
+  function chime() {
+    if (!soundOn || !actx) return;
+    [659, 784, 1047].forEach(function (f, i) { var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * .28; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + 1.1); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 1.2); });
+  }
+  function arrivals(keys, data) {
+    var now = keys.filter(function (k) { return landed(data[k]); });
+    if (down) now.filter(function (k) { return down.indexOf(k) < 0; }).forEach(function (k) { var el = prev[k]; el.classList.add("just"); setTimeout(function () { el.classList.remove("just"); }, 30000); chime(); });
+    down = now; latest = data;
+    $("#nIn").textContent = keys.length; $("#nRoute").textContent = keys.length - now.length; $("#nDown").textContent = now.length;
+  }
   function draw(data) {
     var keys = Object.keys(data).filter(function (k) { return racing(data[k]); }).sort(function (a, b) { return (data[a].start || 0) - (data[b].start || 0) || a - b; });
     $("#count").textContent = keys.length + " team" + (keys.length === 1 ? "" : "s") + " checked in";
@@ -129,9 +162,37 @@ main{max-width:none;padding:12px 16px}
       el.children[3].className = TONE[c[3]];
       c.forEach(function (v, i) { tiles(el.children[i], v, W[i]); });
     });
+    arrivals(keys, data);
   }
+  function live(ok) { $("#conn").textContent = ok ? "● Live" : "● Reconnecting…"; $("#conn").className = ok ? "up" : "lost"; }
+  (function clock() { $("#clock").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); setTimeout(clock, 1000); })();
+  $("#sound").onclick = function () {
+    soundOn = !soundOn; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}
+    this.textContent = soundOn ? "🔔 Chime on" : "🔕 Chime off"; chime();
+  };
+  $("#full").onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); };
+  /* end-of-event recap */
+  $("#recapBtn").onclick = function () {
+    var teams = Object.keys(latest).filter(function (k) { return racing(latest[k]); }), done = teams.filter(function (k) { return landed(latest[k]); });
+    var times = done.map(function (k) { var t = latest[k]; return { k: k, ms: t.rb && t.rb.at && t.start ? t.rb.at - t.start : 0 }; }).filter(function (x) { return x.ms > 0; }).sort(function (a, b) { return a.ms - b.ms; });
+    var flap = teams.filter(function (k) { return +latest[k].flap > 0; }).sort(function (a, b) { return latest[b].flap - latest[a].flap; })[0];
+    var s = function (n, w) { return n + " " + w + (n === 1 ? "" : "s"); }, lines = [s(teams.length, "team") + " checked in", s(done.length, "team") + " landed", s(Object.keys(sent).length, "photo") + " sent"];
+    times.slice(0, 3).forEach(function (x, i) { lines.push(["🥇", "🥈", "🥉"][i] + " Team " + x.k + " · " + Math.floor(x.ms / 60000) + " min " + two(Math.floor(x.ms / 1000) % 60) + " s"); });
+    if (flap) lines.push("🦇 Top Bat Flap: Team " + flap + " · " + Math.floor(latest[flap].flap));
+    var list = $("#recapList"); list.textContent = ""; lines.forEach(function (l) { var p = document.createElement("p"); p.textContent = l; list.appendChild(p); });
+    $("#hub").hidden = true; $("#recap").hidden = false;
+  };
+  $("#recapClose").onclick = function () { $("#recap").hidden = true; };
+  /* every photo sent today, in one zip, so staff can keep or email them before clearing the board */
+  $("#saveAll").onclick = function () {
+    var names = Object.keys(sent), msg = $("#saveMsg");
+    if (!names.length) { msg.className = "msg no"; msg.textContent = "No photos to save yet."; return; }
+    var files = names.map(function (n) { var p = n.split("/"), bin = atob(sent[n].split(",")[1]), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return { name: (p[1] === "staff" ? "staff-" : "team-") + two(+p[0]) + "-" + p[1] + ".jpg", data: u }; });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(RBZip(files)); a.download = "riverbat-race-photos.zip"; document.body.appendChild(a); a.click(); a.remove();
+    msg.className = "msg ok"; msg.textContent = "✓ Saved " + files.length + " photo" + (files.length === 1 ? "" : "s") + " to this computer's Downloads folder.";
+  };
   function watch() {
-    RBSync.watch(function (d) { draw(d); gather(d); }, function (ok) { $("#conn").textContent = ok ? "" : "Connection lost, retrying…"; });
+    RBSync.watch(function (d) { draw(d); gather(d); }, live);
   }
   /* facilitator hub: hidden behind the gear, opened with the hub code; closing it leaves the music playing */
   $("#hubBtn").onclick = function () { $("#hub").hidden = false; };
