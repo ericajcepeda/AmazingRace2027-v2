@@ -13,7 +13,7 @@
       function go(role) { close(); if (role === "rb") startRoadblock(); else location.href = "fastforward.html?team=" + team; }
       function confirmRole(role, note) {
         var photo = role === "ff" ? "📸 First, grab your partner for one team photo on your screen." : "📸 First, join your partner at their screen for one team photo.";
-        show("<h3>Team " + team + ": you've got the " + NAMES[role] + "</h3><p>" + (note || "") + "</p><p>" + photo + "</p><p><b>After the photo, no talking to your partner!</b></p><button id='pGo'>Let's go ✦</button>");
+        show("<h3>Team " + team + ": you've got the " + NAMES[role] + "</h3><p>" + (note || "") + "</p><p>" + photo + "</p><p><b>🤫 After the team photo, no talking.</b> You may silently hand over the Takeoff Clearance card, but never share answers.</p><button id='pGo'>Let's go ✦</button>");
         on("pGo", function () { go(role); });
       }
       function who() {

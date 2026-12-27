@@ -28,7 +28,7 @@
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
-    if (window.RBSync && S.team && S.started) RBSync.report(S.team, "rb", { level: Math.min(S.unlocked, 6), done: !!S.finale });
+    if (window.RBSync && S.team && S.started) RBSync.report(S.team, "rb", { level: Math.min(S.unlocked, 6), done: !!S.judged, wait: !!(S.finale && !S.judged), at: S.judged || 0 });
   }
   function frag(n) { return atob(C.fragments[n - 1]); }
   function solvedCount() { return S.solved.reduce(function (a, b) { return a + b; }, 0); }
@@ -61,6 +61,9 @@
       M.forEach(function (n) { tone(n[0], n[1], n[2] + .15, 0.13, "triangle"); tone(n[0] / 2, n[1], n[2] + .1, 0.05, "sine"); });
       [[262,0],[330,1.2],[349,2.3],[392,3.5],[330,4.6],[262,6.1]].forEach(function (c, i, arr) { tone(c[0], c[1], (i < arr.length - 1 ? arr[i + 1][1] - c[1] : 1.6), 0.07, "sawtooth"); });
     }
+    else if (kind === "board") { [659, 523].forEach(function (f, i) { tone(f, i * 0.45, 0.9, 0.12, "sine"); }); }
+    else if (kind === "scan") { tone(2093, 0, 0.09, 0.07, "square"); tone(2093, 0.14, 0.16, 0.07, "square"); }
+    else if (kind === "celebrate") { [523, 659, 784, 1047, 1319, 1568].forEach(function (f, i) { tone(f, i * 0.1, 0.6, 0.12, "triangle"); }); }
     else if (kind === "no") { tone(220, 0, 0.18, 0.1, "square"); tone(180, 0.1, 0.22, 0.1, "square"); }
     else if (kind === "flap") { tone(520, 0, 0.08, 0.05, "square"); }
     else if (kind === "point") { tone(988, 0, 0.09, 0.07, "square"); tone(1319, 0.07, 0.12, 0.07, "square"); }
@@ -206,7 +209,7 @@
     var cur = next - 1;
     var form = document.getElementById("gate" + cur);
     if (form) { form.classList.add("open"); document.getElementById("gateIn" + cur).disabled = true; document.getElementById("gateIn" + cur).value = "✓ unlocked"; form.querySelector("button").disabled = true; }
-    sfx("win"); confetti(false);
+    sfx("scan"); confetti(false);
     refreshBar(); showLevel(next, true);
   }
   function celebrate() { confetti(true); [700, 1500, 2500, 3600, 4800, 6200].forEach(function (t) { setTimeout(function () { confetti(true); }, t); }); }
@@ -387,7 +390,7 @@
     var sel = $("#teamSel");
     sel.innerHTML = '<option value="">Pick…</option>';
     for (var i = 1; i <= C.teamsTotal; i++) sel.innerHTML += '<option value="' + i + '">Team ' + i + "</option>";
-    $("#splash").addEventListener("click", function () { ctx(); sfx("win"); $("#splash").hidden = true; $("#boarded").hidden = false; document.body.classList.remove("splashing"); });
+    $("#splash").addEventListener("click", function () { ctx(); sfx("board"); $("#splash").hidden = true; $("#boarded").hidden = false; document.body.classList.remove("splashing"); });
     if (!S.started) document.body.classList.add("splashing");
     if (S.started) { $("#splash").hidden = true; $("#boarded").hidden = false; }
     function gateBegin() { $("#beginBtn").disabled = !sel.value; }

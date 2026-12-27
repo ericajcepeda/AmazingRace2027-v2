@@ -69,7 +69,25 @@ Race.register(3, function () {
       { id: "js", label: "🧠 JavaScript · the brain" }
     ]
   });
-  $("#sortCheck").addEventListener("click", function () { if (sorter.check()) { $("#sortCheck").disabled = true; Race.solveLevel(3); } });
+  $("#sortCheck").addEventListener("click", function () { if (sorter.check()) { $("#sortCheck").disabled = true; Race.sfx("point"); unlockStage("sdlc"); } });
 
-  if (Race.isSolved(3)) { ["wf", "w2"].forEach(function (id) { $("#" + id).classList.remove("locked"); }); }
+  /* ---------- Stage 4: software development life cycle ---------- */
+  var PHASES = ["Planning", "Analysis", "Design", "Development", "Testing", "Deployment", "Maintenance"];
+  var TICKETS = [
+    "Agree what the baggage app is for, what's included and the launch date.",
+    "Interview baggage agents about problems with the current system.",
+    "Create a prototype of the luggage tracking screen.",
+    "Write the function that updates a bag's location.",
+    "Check what happens when an invalid luggage tag is scanned.",
+    "Make the app available at all airport gates.",
+    "Fix a bug reported two weeks after launch."
+  ];
+  var sdlc = DnD.sorting({
+    noun: "phase", pool: $("#sdlcPool"), bucketsEl: $("#sdlcBuckets"), msg: $("#sdlcMsg"),
+    items: TICKETS.map(function (t, i) { return { id: "t" + i, text: t, bucket: PHASES[i] }; }),
+    buckets: PHASES.map(function (p) { return { id: p, label: p }; })
+  });
+  $("#sdlcCheck").addEventListener("click", function () { if (sdlc.check()) { $("#sdlcCheck").disabled = true; Race.solveLevel(3); } });
+
+  if (Race.isSolved(3)) { ["wf", "w2", "sdlc"].forEach(function (id) { $("#" + id).classList.remove("locked"); }); }
 });

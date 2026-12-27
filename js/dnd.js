@@ -92,8 +92,8 @@
       opts.items.forEach(function (it) {
         var ok = chips[it.id].parentNode === boxes[it.bucket]; chips[it.id].classList.toggle("bad", !ok); chips[it.id].classList.toggle("good", ok); if (!ok) bad++;
       });
-      if (bad) { msg.className = "msg no"; msg.textContent = bad + " piece" + (bad > 1 ? "s are" : " is") + " in the wrong layer (red). Move them and check again."; if (window.Race) Race.sfx("no"); return false; }
-      msg.className = "msg ok"; msg.textContent = "✓ Every piece is in the right layer!"; return true;
+      if (bad) { msg.className = "msg no"; msg.textContent = bad + " piece" + (bad > 1 ? "s are" : " is") + " in the wrong " + (opts.noun || "layer") + " (red). Move them and check again."; if (window.Race) Race.sfx("no"); return false; }
+      msg.className = "msg ok"; msg.textContent = "✓ Every piece is in the right " + (opts.noun || "layer") + "!"; return true;
     }
     return { check: check };
   }

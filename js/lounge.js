@@ -25,7 +25,14 @@
 
   var stage = $("#stage"), stop = null;
   function score(t) { $("#score").textContent = t; }
-  function button(text, fn) { var b = document.createElement("button"); b.type = "button"; b.className = "b"; b.textContent = text; b.onclick = fn; return b; }
+  function button(text, fn) { var b = document.createElement("button"); b.type = "button"; b.className = "b"; b.textContent = text; tap(b, fn); return b; }
+  /* Phones can swallow the first tap after a quick swipe (no "click" arrives), so act on the finger lifting. */
+  function tap(el, fn) {
+    var at = null;
+    el.addEventListener("touchstart", function (e) { var t = e.changedTouches[0]; at = [t.clientX, t.clientY]; }, { passive: true });
+    el.addEventListener("touchend", function (e) { var t = e.changedTouches[0]; if (!at || Math.hypot(t.clientX - at[0], t.clientY - at[1]) > 12 || el.disabled) return; e.preventDefault(); fn(); });
+    el.onclick = fn;
+  }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   /* emoji sit differently in every font, so measure the drawn pixels once and center on those */
   var glyphs = {};
@@ -59,7 +66,7 @@
     g = make(api); g.reset();
     function at(e) { var r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
     c.onpointerdown = function (e) { e.preventDefault(); if (over) { over = false; g.reset(); return; } if (g.down) g.down(at(e)); };
-    c.onpointermove = function (e) { if (!over && g.move) g.move(at(e)); };
+    c.onpointermove = function (e) { if (over || !g.move) return; var all = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (all.length ? all : [e]).forEach(function (q) { g.move(at(q)); }); };   /* every point of a fast swipe */
     c.onpointerup = c.onpointerleave = function (e) { if (!over && g.up) g.up(at(e)); };
     function key(e) { if (!/^(Arrow| )/.test(e.key)) return; e.preventDefault(); if (over) { over = false; g.reset(); return; } if (g.key) g.key(e.key); }
     addEventListener("keydown", key);
@@ -283,6 +290,9 @@
 
   /* Patch Panel: run a cable between each matching pair without crossing */
   function patch(api) {
+    var bar = document.createElement("div"); bar.className = "row"; var note = document.createElement("p"); note.className = "pnote"; note.setAttribute("aria-live", "polite");
+    var next = button("Skip panel ▶", function () { level++; build(); }), wipe = button("↺ Clear cables", function () { build.clear(); });
+    bar.appendChild(wipe); bar.appendChild(next); stage.appendChild(note); stage.appendChild(bar);
     var KINDS = [["🖥️", "#ff5d73"], ["🗄️", "#3ecf8e"], ["🔌", "#ffb020"], ["💾", "#4aa3ff"], ["🖨️", "#c77dff"], ["📡", "#ff8a3d"], ["⌨️", "#2ad4d4"]];
     var level = 1, N, ends, paths, active, done;
     /* a shuffled snake through every square, cut into pieces, so every board can be solved */
@@ -297,8 +307,9 @@
       }
       var count = Math.min(KINDS.length, N), len = Math.floor(path.length / count), p = 0; ends = [];
       for (var c = 0; c < count; c++) { var seg = path.slice(p, c === count - 1 ? path.length : p + len); ends.push([seg[0], seg[seg.length - 1]]); p += len; }
-      paths = ends.map(function () { return []; }); active = -1; done = false; hud(); $("#how").textContent = "Drag a cable between each matching pair. Cables can't cross, and every square must be used.";
+      paths = ends.map(function () { return []; }); active = -1; done = false; hud(); note.textContent = ""; next.textContent = "Skip panel ▶"; next.classList.remove("go"); $("#how").textContent = "Drag a cable between each matching pair. Cables can't cross, and every square must be used.";
     }
+    build.clear = function () { paths = ends.map(function () { return []; }); active = -1; done = false; note.textContent = ""; next.textContent = "Skip panel ▶"; next.classList.remove("go"); hud(); };
     function joined(i) { var p = paths[i]; return p.length > 1 && ends[i].indexOf(p[0]) >= 0 && ends[i].indexOf(p[p.length - 1]) >= 0 && p[0] !== p[p.length - 1]; }
     function hud() { api.score("Panel " + level + " · " + (ends ? ends.filter(function (e, i) { return joined(i); }).length : 0) + "/" + (ends ? ends.length : 0) + " cables · " + filled() + "/" + N * N + " squares"); }
     function filled() { return paths ? paths.reduce(function (n, p) { return n + p.length; }, 0) : 0; }
@@ -332,7 +343,8 @@
       },
       up: function () {
         active = -1; if (done || !ends.every(function (e, i) { return joined(i); })) return;
-        if (filled() === N * N) done = true; else $("#how").textContent = "All connected, but some squares are empty. Reroute a cable so every square is used.";
+        if (filled() === N * N) { done = true; note.textContent = "✓ Network online!"; next.textContent = "Next panel ▶"; next.classList.add("go"); }
+        else note.textContent = "All connected, but " + (N * N - filled()) + " squares are empty. Reroute a cable so every square is used.";
       },
       step: function (dt, x) {
         var l = light(), s = 400 / N; x.fillStyle = l ? "#e8e2f7" : "#10101c"; x.fillRect(0, 0, 640, 420);
@@ -342,11 +354,11 @@
         x.lineCap = x.lineJoin = "round";
         paths.forEach(function (p, i) { if (p.length < 2) return; [[s * .34, KINDS[i][1]], [s * .08, "rgba(255,255,255,.55)"]].forEach(function (st) { x.lineWidth = st[0]; x.strokeStyle = st[1]; x.beginPath(); p.forEach(function (c, k) { var a = at(c); k ? x.lineTo(a[0], a[1]) : x.moveTo(a[0], a[1]); }); x.stroke(); }); });
         ends.forEach(function (e, i) { e.forEach(function (c) { var a = at(c); x.fillStyle = KINDS[i][1]; x.beginPath(); x.arc(a[0], a[1], s * .38, 0, 7); x.fill(); centered(x, KINDS[i][0], a[0], a[1], s * .4); }); });
-        if (done) { x.fillStyle = "#000b"; x.fillRect(150, 165, 340, 90); x.fillStyle = "#7ef0d0"; x.textAlign = "center"; x.font = "bold 26px sans-serif"; x.fillText("✓ Network online!", 320, 205); x.fillStyle = "#fff"; x.font = "16px sans-serif"; x.fillText("Tap for the next panel", 320, 235); }
+        if (done) { x.fillStyle = "#000b"; x.fillRect(150, 165, 340, 90); x.fillStyle = "#7ef0d0"; x.textAlign = "center"; x.font = "bold 26px sans-serif"; x.fillText("✓ Network online!", 320, 205); x.fillStyle = "#fff"; x.font = "16px sans-serif"; x.fillText("Tap Next panel below", 320, 235); }
       }
     };
   }
 
-  window.Lounge = { S: S, staff: STAFF, stage: stage, score: score, button: button, emoji: emoji, rnd: rnd, light: light, arcade: arcade,
+  window.Lounge = { tap: tap, S: S, staff: STAFF, stage: stage, score: score, button: button, emoji: emoji, rnd: rnd, light: light, arcade: arcade,
     games: { flap: flap, basket: basket, launch: launch, lanes: lanes, match: match, stacker: stacker, patch: patch } };
 })();

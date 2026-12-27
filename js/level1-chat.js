@@ -59,8 +59,10 @@ Race.register(1, function () {
   function imgBubble(im, cb) {
     var b = document.createElement("div"); b.className = "bubble bot imgb";
     var img = new Image(); img.referrerPolicy = "no-referrer"; img.alt = im.cap || "";
-    img.onerror = function () { b.remove(); if (cb) cb(); };
-    img.onload = function () { b.appendChild(img); if (im.cap) { var c = document.createElement("div"); c.className = "cap"; c.textContent = im.cap; b.appendChild(c); } log.appendChild(b); log.scrollTop = log.scrollHeight; setTimeout(function () { if (cb) cb(); }, 600); };
+    var moved = false, limit = setTimeout(function () { move(); }, 6000);   /* a slow picture never holds up the chat */
+    function move(wait) { if (moved) return; moved = true; clearTimeout(limit); if (cb) setTimeout(cb, wait || 0); }
+    img.onerror = function () { move(); };
+    img.onload = function () { if (moved) return; b.appendChild(img); if (im.cap) { var c = document.createElement("div"); c.className = "cap"; c.textContent = im.cap; b.appendChild(c); } log.appendChild(b); log.scrollTop = log.scrollHeight; move(600); };
     img.src = im.url;
   }
   function botSay(text, cb, cls) {

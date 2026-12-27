@@ -23,7 +23,11 @@
     o.connect(g); g.connect(a.destination); o.start(n); o.stop(n + d + .05);
   }
   function sfx(k) {
-    if (k === "pa") { tone(784, 0, .6, .12); tone(622, .35, .9, .12); }
+    if (k === "scan") { tone(2093, 0, .09, .07, "square"); tone(2093, .14, .16, .07, "square"); }
+    else if (k === "radar") { [0, .5, 1].forEach(function (t) { tone(1480, t, .35, .1); }); }
+    else if (k === "chime") { [523, 659, 784].forEach(function (f, i) { tone(f, i * .3, .8, .12); }); }
+    else if (k === "board") { tone(659, 0, .9, .12); tone(523, .45, .9, .12); }
+    else if (k === "pa") { tone(784, 0, .6, .12); tone(622, .35, .9, .12); }
     else if (k === "no") { tone(220, 0, .18, .08, "square"); tone(180, .1, .22, .08, "square"); }
     else if (k === "win") { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * .09, .5, .14, "triangle"); }); }
     else if (k === "flap") { for (var i = 0; i < 9; i++) tone(140 + Math.random() * 90, i * .045, .03, .08, "square"); }
@@ -80,7 +84,7 @@
     7: "RB {T} has a runway. Now your partner needs your clearance and the flight plan. Outstanding work, {N}."
   };
   function go(n) {
-    S.step = n; save(); render(); sfx("win");
+    S.step = n; save(); render(); sfx(n === 7 ? "chime" : n === 6 ? "radar" : n > 1 ? "scan" : "board");
     if (SAY[n]) setTimeout(function () { pa(SAY[n].replace(/\{T\}/g, S.team).replace(/\{N\}/g, who())); }, 900);
     if (n === 7) { $("#plane").classList.add("go"); sfx("takeoff"); }
   }

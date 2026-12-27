@@ -130,82 +130,151 @@
     "Austin is the capital of Texas."
   ];
   var VIEWS = [["map", "🗺 Overhead"], ["wing", "🪟 Wing view"], ["nose", "👨‍✈️ Cockpit"], ["chase", "✈ Outside"]];
+  /* the flight follows the Roadblock partner: 1 on the ground, 2-4 climbing, 5 cruising, flight plan = landing */
+  function stageFor(rb) {
+    if (!rb) return { h: 0, key: "gate", say: "At the gate · waiting for your partner's flight data" };
+    if (rb.done) return { h: 0, key: "landed", say: "🛬 Landed! Your partner's destination is verified" };
+    if (rb.wait) return { h: .04, key: "final", say: "Final approach · waiting for the judge" };
+    var n = Math.max(1, Math.min(6, rb.level || 1));
+    if (n === 6) return { h: .2, key: "land", say: "Descending to land · your partner is rebuilding the flight plan" };
+    return { h: [0, .25, .5, .75, 1][n - 1], key: n === 1 ? "taxi" : n === 5 ? "cruise" : "climb", say: "Your partner is on Level " + n + " of 5 · " + (n === 1 ? "on the ground" : n === 5 ? "cruising" : "climbing") };
+  }
   function flight(api2) {
-    var view = "map", t = 0, fact = 0;
+    var view = "wing", t = 0, fact = 0, h = null, d = 0, now = stageFor(null), alive = true, team = (L.S && L.S.team) || 0;
+    var where = document.createElement("p"); where.className = "where"; where.setAttribute("aria-live", "polite"); stage.appendChild(where);
     var c = document.createElement("canvas"); c.width = 640; c.height = 420; stage.appendChild(c); var x = c.getContext("2d");
-    var tabs = row(); VIEWS.forEach(function (v, i) { var b = button(v[1], function () { view = v[0]; Array.prototype.forEach.call(tabs.children, function (n) { n.classList.remove("on"); }); b.classList.add("on"); }); if (!i) b.classList.add("on"); tabs.appendChild(b); });
+    var tabs = row(); VIEWS.forEach(function (v) { var b = button(v[1], function () { view = v[0]; Array.prototype.forEach.call(tabs.children, function (n) { n.classList.remove("on"); }); b.classList.add("on"); }); if (v[0] === view) b.classList.add("on"); tabs.appendChild(b); });
     var say = document.createElement("p"); say.setAttribute("aria-live", "polite"); stage.appendChild(say);
     function tell() { say.textContent = "💡 " + FACTS[fact++ % FACTS.length]; } tell(); var timer = setInterval(tell, 8000);
+    function poll() { if (!window.RBSync || !RBSync.on || !team) return; RBSync.team(team).then(function (tm) { if (alive) now = stageFor(tm && tm.rb); }, function () {}); }
+    poll(); var poller = setInterval(poll, 4000);
+
+    function mix(a, b, k) { return "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * k); }).join(",") + ")"; }
+    function fade(a, b) { return Math.max(0, Math.min(1, (h - a) / (b - a))); }
     function grad(y0, y1, a, b) { var g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
+    function box(px, py, w, ht, col) { x.fillStyle = col; x.fillRect(px, py, w, ht); }
+    function poly(pts, col) { x.fillStyle = col; x.beginPath(); pts.forEach(function (p, i) { i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); }); x.closePath(); x.fill(); }
     function cloud(cx, cy, s, a) { x.fillStyle = "rgba(255,255,255," + a + ")"; x.beginPath(); [[0, 0, 28], [30, -12, 34], [64, -2, 26], [34, 10, 34]].forEach(function (p) { x.moveTo(cx + (p[0] + p[2]) * s, cy + p[1] * s); x.arc(cx + p[0] * s, cy + p[1] * s, p[2] * s, 0, 7); }); x.fill(); }
     function sky(day) {
-      x.fillStyle = grad(0, 420, day ? "#2f86dd" : "#0a0b2e", day ? "#d9efff" : "#4b2e83"); x.fillRect(0, 0, 640, 420);
-      if (!day) { x.fillStyle = "#fff"; for (var i = 0; i < 60; i++) x.fillRect((i * 97) % 640, (i * 53) % 230, 2, 2); }
+      box(0, 0, 640, 420, grad(0, 420, day ? mix([74, 160, 232], [10, 40, 105], h) : "#0a0b2e", day ? mix([217, 239, 255], [130, 190, 245], h) : "#4b2e83"));
+      if (!day || h > .8) { x.fillStyle = day ? "rgba(255,255,255,.5)" : "#fff"; for (var i = 0; i < 60; i++) x.fillRect((i * 97) % 640, (i * 53) % (day ? 90 : 230), 2, 2); }
     }
-    /* patchwork ground with a river, seen at a slant and sliding past */
-    function ground(day, top, speed) {
-      x.fillStyle = day ? "#7fae5a" : "#1c2a3a"; x.fillRect(0, top, 640, 420 - top);
-      for (var r = 0; r < 9; r++) { var k = (r + (t * speed) % 1) / 9, y = top + k * k * (420 - top), h = (420 - top) * (2 * k + 1) / 81, w = 30 + k * 180;
-        for (var i = -1; i < 640 / w + 1; i++) { x.fillStyle = (i + r - Math.floor(t * speed)) & 1 ? (day ? "#97c06a" : "#22344a") : (day ? "#c9b479" : "#2b2f4a"); x.fillRect(i * w + k * 40, y, w * .7, h * .8); if (!day) { x.fillStyle = "#ffd98a"; x.fillRect(i * w + k * 40 + w * .3, y + h * .3, 1 + k * 3, 1 + k * 3); } } }
+    /* the airport: terminal, control tower and apron, only seen on or near the ground */
+    function airport(day, top) {
+      box(0, top, 640, 420 - top, day ? "#8b9099" : "#262a36");
+      box(0, top, 640, 8, day ? "#6f9c4e" : "#16251c");
+      var shift = -((d * 40) % 900);
+      [shift, shift + 900].forEach(function (s) {
+        box(s + 60, top - 46, 210, 46, day ? "#d9dde6" : "#343a52");
+        for (var i = 0; i < 9; i++) box(s + 72 + i * 22, top - 34, 14, 14, day ? "#4a78b0" : "#ffd98a");
+        box(s + 420, top - 92, 16, 92, day ? "#c3c9d4" : "#2e3347"); box(s + 404, top - 112, 48, 22, "#4d1979"); box(s + 410, top - 107, 36, 9, "#9fd8ff");
+        box(s + 560, top - 26, 120, 26, day ? "#b7bfcc" : "#2a3046");
+      });
     }
-    function plane(px, py, size, ang, color) { x.save(); x.translate(px, py); x.rotate(ang); x.translate(-px, -py); P.sticker(x, "plane", px, py, size); x.restore(); }
+    function lines(top) { x.strokeStyle = "#f2c200"; x.lineWidth = 5; x.beginPath(); x.moveTo(0, top + 46); x.lineTo(640, top + 46); x.stroke(); x.fillStyle = "#fff"; for (var i = -1; i < 9; i++) x.fillRect(i * 90 - ((d * 260) % 90), top + 96, 46, 7); }
+    /* fields and a river far below: the higher the flight, the smaller everything gets */
+    function land(day, top, speed) {
+      box(0, top, 640, 420 - top, day ? "#7fae5a" : "#1c2a3a");
+      var rows = Math.round(7 + h * 16), size = 1 - h * .72, move = t * speed * (1 - h * .6);
+      for (var r = 0; r < rows; r++) {
+        var k = (r + move % 1) / rows, y = top + k * k * (420 - top), ht = (420 - top) * (2 * k + 1) / (rows * rows), w = (24 + k * 190) * size;
+        for (var i = -1; i < 640 / w + 1; i++) { box(i * w + k * 40, y, w * .72, ht * .82, (i + r - Math.floor(move)) & 1 ? (day ? "#97c06a" : "#22344a") : (day ? "#c9b479" : "#2b2f4a")); if (!day) box(i * w + k * 40 + w * .3, y + ht * .3, 1 + k * 3 * size, 1 + k * 3 * size, "#ffd98a"); }
+      }
+      x.strokeStyle = day ? "#6fb2ea" : "#2f6fb0"; x.lineWidth = 2 + 9 * size; x.beginPath(); x.moveTo(-10, top + 60); x.bezierCurveTo(180, top + 20, 380, 400, 660, top + 90); x.stroke();
+      box(0, top, 640, 420 - top, "rgba(200,225,255," + h * (day ? .4 : .08) + ")");
+    }
+    /* a sea of clouds underneath once the flight is high */
+    function deck(top, day) {
+      var a = fade(.55, .95); if (!a) return;
+      for (var r = 0; r < 5; r++) for (var i = 0; i < 9; i++) { var s = .55 + r * .28, px = ((i * 120 + r * 57 - t * (12 + r * 14)) % 1080 + 1080) % 1080 - 180; cloud(px, top + 14 + r * r * 9 + ((i * 7) % 11), s, a * (day ? .92 : .35)); }
+    }
+    function plane(px, py, size, ang) { x.save(); x.translate(px, py); x.rotate(ang); x.translate(-px, -py); P.sticker(x, "plane", px, py, size); x.restore(); }
     function map(day) {
-      x.fillStyle = day ? "#dfe9d2" : "#14213a"; x.fillRect(0, 0, 640, 420);
-      x.strokeStyle = day ? "#fff" : "#2a3b5e"; x.lineWidth = 3; for (var i = 0; i < 9; i++) { x.beginPath(); x.moveTo(i * 90 - 40, 0); x.lineTo(i * 90 + 30, 420); x.stroke(); x.beginPath(); x.moveTo(0, i * 60); x.lineTo(640, i * 60 - 40); x.stroke(); }
-      x.strokeStyle = day ? "#8cc4f0" : "#2f6fb0"; x.lineWidth = 16; x.lineCap = "round"; x.beginPath(); x.moveTo(-10, 160); x.bezierCurveTo(150, 130, 190, 300, 330, 262); x.bezierCurveTo(450, 232, 500, 350, 660, 330); x.stroke();
-      var home = [320, 178];
-      x.setLineDash([10, 9]); x.strokeStyle = day ? "#4d1979" : "#ffd98a"; x.lineWidth = 3; x.beginPath(); x.ellipse(home[0], home[1], 190, 120, -.15, 0, 7); x.stroke(); x.setLineDash([]);
-      var a = t * .25, ex = Math.cos(a) * 190, ey = Math.sin(a) * 120, ca = Math.cos(-.15), sa = Math.sin(-.15);
-      var px = home[0] + ex * ca - ey * sa, py = home[1] + ex * sa + ey * ca, dx = -Math.sin(a) * 190, dy = Math.cos(a) * 120;
-      x.fillStyle = "#4d1979"; x.beginPath(); x.arc(home[0], home[1], 8, 0, 7); x.fill();
-      x.font = "bold 15px sans-serif"; x.textAlign = "left"; x.fillStyle = day ? "#22134a" : "#fff"; x.fillText("Rio Grande Campus", home[0] + 14, home[1] + 5); x.fillText("Lady Bird Lake", 86, 268); x.fillText("AUSTIN, TEXAS", 24, 34); x.fillText("Destination: ???", 490, 400);
-      plane(px, py, 62, Math.atan2(dx * sa + dy * ca, dx * ca - dy * sa) + Math.PI / 2);
+      box(0, 0, 640, 420, day ? "#dfe9d2" : "#14213a");
+      x.save(); var z = 1.5 - h * .62; x.translate(320, 210); x.scale(z, z); x.translate(-320, -210);
+      x.strokeStyle = day ? "#fff" : "#2a3b5e"; x.lineWidth = 3; for (var i = -4; i < 13; i++) { x.beginPath(); x.moveTo(i * 90 - 40, -200); x.lineTo(i * 90 + 90, 620); x.stroke(); x.beginPath(); x.moveTo(-300, i * 60); x.lineTo(940, i * 60 - 80); x.stroke(); }
+      x.strokeStyle = day ? "#8cc4f0" : "#2f6fb0"; x.lineWidth = 16; x.lineCap = "round"; x.beginPath(); x.moveTo(-200, 190); x.bezierCurveTo(150, 130, 190, 320, 330, 290); x.bezierCurveTo(450, 260, 500, 350, 840, 300); x.stroke();
+      var A = [205, 250], B = [330, 60], C = [470, 170];
+      function at(k) { return [(1 - k) * (1 - k) * A[0] + 2 * (1 - k) * k * B[0] + k * k * C[0], (1 - k) * (1 - k) * A[1] + 2 * (1 - k) * k * B[1] + k * k * C[1]]; }
+      x.setLineDash([10, 9]); x.strokeStyle = day ? "#4d1979" : "#ffd98a"; x.lineWidth = 3; x.beginPath(); x.moveTo(A[0], A[1]); x.quadraticCurveTo(B[0], B[1], C[0], C[1]); x.stroke(); x.setLineDash([]);
+      [A, C].forEach(function (p) { x.fillStyle = "#4d1979"; x.beginPath(); x.arc(p[0], p[1], 8, 0, 7); x.fill(); });
+      x.font = "bold 15px sans-serif"; x.textAlign = "center"; x.fillStyle = day ? "#22134a" : "#fff"; x.fillText("Rio Grande Campus", A[0], A[1] + 28); x.fillText("???", C[0], C[1] + 28); x.fillText("Lady Bird Lake", 250, 335);
+      var goal = { gate: 0, taxi: 0, climb: h * .9, cruise: .7, land: .86, final: .94, landed: 1 }[now.key];
+      map.k = map.k == null ? goal : map.k + (goal - map.k) * .03;
+      var p = at(map.k), q = at(Math.min(1, map.k + .02)), o = at(Math.max(0, map.k - .02));
+      x.fillStyle = "rgba(0,0,0,.22)"; x.beginPath(); x.ellipse(p[0] + h * 34, p[1] + h * 44, 16, 9, 0, 0, 7); x.fill();
+      plane(p[0], p[1], 40 + h * 30, Math.atan2(q[1] - o[1], q[0] - o[0]) + Math.PI / 2);
+      x.restore();
     }
-    function wing(day) {
-      sky(day); ground(day, 250, .35); for (var i = 0; i < 5; i++) cloud(700 - ((t * (30 + i * 9) + i * 170) % 800), 190 + i * 22, .5 + i * .1, .85);
-      var bob = Math.sin(t * 1.3) * 4;
+    function wing(day, speed) {
+      var top = 262 - h * 40;
+      sky(day);
+      if (h < .08) { airport(day, top); lines(top); } else { land(day, top, .4); deck(top, day); }
+      for (var i = 0; i < 5; i++) { var mid = fade(.15, .4) * (1 - fade(.65, .9)); cloud(700 - ((t * (30 + i * 9 + speed * 60) + i * 170) % 800), h < .15 ? 50 + i * 20 : 90 + i * 40 + h * 40, .5 + i * .1 + mid, .35 + mid * .5); }
+      var bob = Math.sin(t * 1.3) * (h > .05 ? 4 : speed * 2);
       x.fillStyle = grad(230, 420, "#f4f7fb", "#8d99ab"); x.beginPath(); x.moveTo(-10, 330 + bob); x.lineTo(470, 236 + bob); x.lineTo(500, 244 + bob); x.lineTo(250, 440); x.lineTo(-10, 440); x.fill();
       x.strokeStyle = "#6d7789"; x.lineWidth = 2; x.beginPath(); x.moveTo(20, 385 + bob); x.lineTo(430, 262 + bob); x.stroke();
-      x.fillStyle = "#4d1979"; x.beginPath(); x.moveTo(470, 236 + bob); x.lineTo(516, 178 + bob); x.lineTo(536, 182 + bob); x.lineTo(500, 244 + bob); x.fill();
+      poly([[470, 236 + bob], [516, 178 + bob], [536, 182 + bob], [500, 244 + bob]], "#4d1979");
       x.fillStyle = "#c9d1de"; x.beginPath(); x.ellipse(150, 392 + bob, 74, 30, -.2, 0, 7); x.fill(); x.fillStyle = "#3a4152"; x.beginPath(); x.ellipse(214, 380 + bob, 13, 26, -.2, 0, 7); x.fill();
-      /* window frame: everything outside the rounded opening */
-      function opening() { var l = 70, t0 = 24, w = 500, h = 372, r = 150; x.moveTo(l + r, t0); x.arcTo(l + w, t0, l + w, t0 + h, r); x.arcTo(l + w, t0 + h, l, t0 + h, r); x.arcTo(l, t0 + h, l, t0, r); x.arcTo(l, t0, l + w, t0, r); x.closePath(); }
+      function opening() { var l = 70, t0 = 24, w = 500, ht = 372, r = 150; x.moveTo(l + r, t0); x.arcTo(l + w, t0, l + w, t0 + ht, r); x.arcTo(l + w, t0 + ht, l, t0 + ht, r); x.arcTo(l, t0 + ht, l, t0, r); x.arcTo(l, t0, l + w, t0, r); x.closePath(); }
       x.fillStyle = day ? "#e7e3ee" : "#1b1830"; x.beginPath(); x.rect(0, 0, 640, 420); opening(); x.fill("evenodd");
       x.strokeStyle = day ? "#b9b2c9" : "#4a4468"; x.lineWidth = 10; x.beginPath(); opening(); x.stroke();
     }
+    /* the runway seen from the cockpit; far away it is small and near the horizon */
+    function runway(near) {
+      var y0 = 208, y1 = 208 + 190 * near, w0 = 6 + 14 * near, w1 = 20 + 300 * near;
+      poly([[320 - w0, y0], [320 + w0, y0], [320 + w1, y1], [320 - w1, y1]], "#4a4d57");
+      for (var i = 0; i < 7; i++) { var k = ((i + d * 3) % 7) / 7, y = y0 + k * k * (y1 - y0); box(320 - (1 + 5 * k * near), y, 2 + 10 * k * near, 3 + 22 * k * near, "#fff"); }
+      x.fillStyle = "#ffd98a"; for (var j = 0; j <= 6; j++) { var q = j / 6, yy = y0 + q * q * (y1 - y0), ww = w0 + (w1 - w0) * q * q; [-1, 1].forEach(function (s) { x.beginPath(); x.arc(320 + s * ww, yy, 2 + 3 * q * near, 0, 7); x.fill(); }); }
+    }
     function nose(day) {
-      sky(day); ground(day, 205, .55); for (var i = 0; i < 6; i++) { var k = ((t * .12 + i / 6) % 1); cloud(320 + (i % 2 ? 1 : -1) * (40 + k * 420) - 40 * k, 190 - k * 150, .25 + k * 1.6, .8 * (1 - k * .5)); }
+      sky(day);
+      var landing = now.key === "land" || now.key === "final" || now.key === "landed";
+      if (h < .08) { airport(day, 208); box(0, 208, 640, 212, day ? "#6f9c4e" : "#16251c"); runway(1); }
+      else { land(day, 208, .6); deck(208, day); if (landing) runway(Math.max(.15, 1 - h * 3.5)); }
+      for (var i = 0; i < 6; i++) { if (h < .2) break; var k = ((t * .12 + i / 6) % 1); cloud(320 + (i % 2 ? 1 : -1) * (40 + k * 420) - 40 * k, 190 - k * 150, .25 + k * 1.6, .8 * (1 - k * .5)); }
       x.fillStyle = "#15161d"; x.beginPath(); x.moveTo(0, 420); x.lineTo(0, 300); x.quadraticCurveTo(320, 232, 640, 300); x.lineTo(640, 420); x.fill();
       x.strokeStyle = "#15161d"; x.lineWidth = 16; x.beginPath(); x.moveTo(320, 0); x.lineTo(320, 268); x.moveTo(0, 40); x.lineTo(60, 300); x.moveTo(640, 40); x.lineTo(580, 300); x.stroke();
-      [[150, "ALT"], [320, "HDG"], [490, "SPD"]].forEach(function (d, i) { x.fillStyle = "#06231c"; x.beginPath(); x.arc(d[0], 356, 46, 0, 7); x.fill(); x.strokeStyle = "#7ef0d0"; x.lineWidth = 3; x.stroke(); var a = Math.sin(t * .7 + i * 2) * .5 - Math.PI / 2; x.beginPath(); x.moveTo(d[0], 356); x.lineTo(d[0] + Math.cos(a) * 34, 356 + Math.sin(a) * 34); x.stroke(); x.fillStyle = "#7ef0d0"; x.textAlign = "center"; x.font = "bold 13px monospace"; x.fillText(d[1], d[0], 382); });
+      [[150, "ALT", h], [320, "HDG", .5], [490, "SPD", h > .02 ? .4 + h * .5 : 0]].forEach(function (g) { x.fillStyle = "#06231c"; x.beginPath(); x.arc(g[0], 356, 46, 0, 7); x.fill(); x.strokeStyle = "#7ef0d0"; x.lineWidth = 3; x.stroke(); var a = -Math.PI * 1.25 + g[2] * Math.PI * 1.5 + Math.sin(t * 2) * .03; x.beginPath(); x.moveTo(g[0], 356); x.lineTo(g[0] + Math.cos(a) * 34, 356 + Math.sin(a) * 34); x.stroke(); x.fillStyle = "#7ef0d0"; x.textAlign = "center"; x.font = "bold 13px monospace"; x.fillText(g[1], g[0], 384); });
     }
-    function chase(day) {
-      sky(day); for (var i = 0; i < 7; i++) cloud(760 - ((t * (20 + i * 14) + i * 140) % 900), 40 + (i * 67) % 270, .4 + (i % 3) * .3, .75);
-      ground(day, 340, .3);
-      var y = 190 + Math.sin(t * 1.1) * 12;
-      x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = 6; x.beginPath(); x.moveTo(0, y + 8); x.lineTo(200, y + 8); x.stroke();
-      x.fillStyle = "#cfd6e4"; x.beginPath(); x.moveTo(330, y); x.lineTo(268, y - 62); x.lineTo(300, y - 62); x.lineTo(380, y); x.fill();
+    function chase(day, speed, climb) {
+      sky(day);
+      var top = 300 + h * 45;
+      if (h < .08) { airport(day, 300); lines(300); } else { land(day, top, .35); deck(top - 6, day); }
+      for (var i = 0; i < 7; i++) cloud(760 - ((t * (8 + i * 6 + speed * 80) + i * 140) % 900), h < .15 ? 30 + (i * 23) % 90 : 40 + (i * 67) % 270, .4 + (i % 3) * .3, .65);
+      var y = 318 - Math.min(1, h * 1.6) * 150 + (h > .05 ? Math.sin(t * 1.1) * 8 : 0);
+      if (h > .02 && h < .5) { x.fillStyle = "rgba(0,0,0," + .25 * (1 - h * 2) + ")"; x.beginPath(); x.ellipse(350, 372, 130 * (1 - h), 10, 0, 0, 7); x.fill(); }
+      x.save(); x.translate(340, y); x.rotate(climb > .01 ? -.14 : climb < -.01 ? .08 : 0); x.translate(-340, -y);
+      if (h < .3) [[262, y + 24], [420, y + 26]].forEach(function (w) { box(w[0] - 3, w[1], 6, 26, "#4a4d57"); x.fillStyle = "#14151b"; x.beginPath(); x.arc(w[0], w[1] + 30, 13, 0, 7); x.fill(); x.fillStyle = "#b9c0cc"; x.beginPath(); x.arc(w[0], w[1] + 30, 4, 0, 7); x.fill(); });
+      if (h > .1) { x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = 6; x.beginPath(); x.moveTo(0, y + 8); x.lineTo(200, y + 8); x.stroke(); }
+      poly([[330, y], [268, y - 62], [300, y - 62], [380, y]], "#cfd6e4");
       x.fillStyle = grad(y - 30, y + 34, "#ffffff", "#c3ccdc"); x.beginPath(); x.moveTo(200, y - 6); x.quadraticCurveTo(230, y - 30, 420, y - 26); x.quadraticCurveTo(490, y - 18, 492, y + 4); x.quadraticCurveTo(478, y + 28, 400, y + 28); x.lineTo(250, y + 22); x.closePath(); x.fill();
-      x.fillStyle = "#4d1979"; x.beginPath(); x.moveTo(206, y - 4); x.lineTo(178, y - 78); x.lineTo(214, y - 78); x.lineTo(268, y - 20); x.fill(); x.fillRect(232, y + 6, 250, 7);
-      x.fillStyle = "#24406e"; for (var w = 0; w < 9; w++) { x.beginPath(); x.arc(288 + w * 18, y - 14, 4.5, 0, 7); x.fill(); } x.beginPath(); x.moveTo(440, y - 18); x.lineTo(470, y - 12); x.lineTo(468, y - 3); x.lineTo(440, y - 4); x.fill();
+      poly([[206, y - 4], [178, y - 78], [214, y - 78], [268, y - 20]], "#4d1979"); box(232, y + 6, 250, 7, "#4d1979");
+      x.fillStyle = "#24406e"; for (var w = 0; w < 9; w++) { x.beginPath(); x.arc(288 + w * 18, y - 14, 4.5, 0, 7); x.fill(); } poly([[440, y - 18], [470, y - 12], [468, y - 3], [440, y - 4]], "#24406e");
       x.fillStyle = "#4d1979"; x.textAlign = "center"; x.font = "bold 15px sans-serif"; x.fillText("SD&CS AIRLINES", 350, y + 3);
-      x.fillStyle = "#e4e9f2"; x.beginPath(); x.moveTo(330, y + 10); x.lineTo(254, y + 92); x.lineTo(292, y + 92); x.lineTo(396, y + 14); x.fill();
-      x.fillStyle = "#8d99ab"; P.round(x, 322, y + 38, 52, 24, 12); x.fill();
+      poly([[330, y + 10], [254, y + 92 - (h < .3 ? 40 : 0)], [292, y + 92 - (h < .3 ? 40 : 0)], [396, y + 14]], "#e4e9f2");
+      x.fillStyle = "#8d99ab"; P.round(x, 322, y + (h < .3 ? 26 : 38), 52, 24, 12); x.fill();
+      x.restore();
     }
     var raf, last = performance.now();
-    (function frame(now) {
-      now = now || last; t += Math.min(.05, (now - last) / 1000); last = now; var day = L.light();
-      ({ map: map, wing: wing, nose: nose, chase: chase })[view](day);
-      api2("ALT " + Math.round(30000 + Math.sin(t / 5) * 120).toLocaleString() + " ft · " + Math.round(455 + Math.sin(t / 3) * 6) + " mph");
+    (function frame(ts) {
+      ts = ts || last; var dt = Math.min(.05, (ts - last) / 1000); t += dt; last = ts; var day = L.light();
+      if (h === null || !team) h = now.h;
+      var climb = now.h - h; h += Math.max(-.16 * dt, Math.min(.16 * dt, climb)); if (Math.abs(now.h - h) < .002) h = now.h;
+      var speed = now.key === "gate" || (now.key === "landed" && h === 0) ? 0 : now.key === "taxi" ? .12 : .4 + h * .6; d += dt * speed;
+      ({ map: map, wing: wing, nose: nose, chase: chase })[view](day, speed, climb);
+      if (where.textContent !== now.say) where.textContent = now.say;
+      var mph = speed === 0 ? 0 : now.key === "taxi" ? 14 : Math.round(160 + h * 300);
+      api2("ALT " + (Math.round(h * 320) * 100).toLocaleString() + " ft · " + mph + " mph");
       raf = requestAnimationFrame(frame);
     })();
-    return function () { cancelAnimationFrame(raf); clearInterval(timer); };
+    return function () { alive = false; cancelAnimationFrame(raf); clearInterval(timer); clearInterval(poller); };
   }
 
   /* ---------- app menu ---------- */
   var G = L.games, arcade = L.arcade;
   var APPS = [
-    ["Flight View", "Where are we?", "✈️", ["#1d5fae", "#0c1f52"], "Switch views and catch a fun fact.", function () { return flight(L.score); }, true],
+    ["Flight View", "Follow your partner", "✈️", ["#1d5fae", "#0c1f52"], "The plane climbs as your partner clears each level, then lands.", function () { return flight(L.score); }, true],
     ["Photo Booth", "4 shots + stickers", "📸", ["#e0559a", "#6d1245"], "Get ready for four photos, then decorate.", booth, true],
     ["Bat Flap", "Beat your best", "🦇", ["#7a4fd6", "#1b0a3c"], "Tap or press space to fly through the gaps.", G.flap],
     ["Bug Catch", "Debug with a basket", "🧺", ["#c9702a", "#5a2408"], "Move the basket to catch bugs. Leave the good code.", function () { return arcade(G.basket); }],
@@ -225,6 +294,6 @@
     b.onclick = function () { $("#home").hidden = true; $("#app").hidden = false; $("#appName").textContent = a[0]; $("#how").textContent = a[4]; stop = a[5](); scrollTo(0, 0); };
     $("#apps").appendChild(b);
   });
-  $("#homeBtn").onclick = home;
+  L.tap($("#homeBtn"), home);
   if (L.staff) { $("#homeBtn").hidden = true; $("#apps").children[1].click(); }
 })();

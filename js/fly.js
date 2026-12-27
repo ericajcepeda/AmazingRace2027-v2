@@ -77,5 +77,16 @@
     tv.appendChild(el("p", "", "Please gather your belongings and leave quietly. Other flights are still in the air."));
     box.appendChild(tv); document.body.appendChild(box); document.body.classList.add("landed"); scrollTo(0, 0);
   }
-  window.RBFly = { passport: passport, boarding: boarding, landed: landed };
+  /* the final approach: each thing the team did ticks off, ECHO says goodbye, then the plane lands */
+  function approach(S, done) {
+    var box = el("div"); box.id = "seq"; var inner = el("div"), list = el("ol"), say = el("p");
+    inner.appendChild(el("h2", "", "Final approach · RB " + S.team));
+    ["Five flight fragments verified", "Your partner's clearance authenticated", "Boarding pass scanned", "Judge verified the destination"].forEach(function (t) { list.appendChild(el("li", "", "✓ " + t)); });
+    inner.appendChild(list); inner.appendChild(say); box.appendChild(inner); document.body.appendChild(box);
+    Array.prototype.forEach.call(list.children, function (li, i) { setTimeout(function () { li.classList.add("on"); sfx("point"); }, 500 + i * 800); });
+    setTimeout(function () { say.textContent = "ECHO: " + (S.name || "Racer") + ", my memory is whole again. You repaired me, your partner cleared the runway, and neither of you could have done it alone. Welcome home, Team " + S.team + "."; sfx("recv"); }, 3900);
+    setTimeout(function () { sfx("celebrate"); }, 7200);
+    setTimeout(function () { box.remove(); done(); }, 8600);
+  }
+  window.RBFly = { passport: passport, boarding: boarding, landed: landed, approach: approach };
 })();

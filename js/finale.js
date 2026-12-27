@@ -33,7 +33,7 @@ Race.register(6, function () {
     if (Race.hn($("#judgeIn").value) === C.judgeHash) {
       S.judged = Date.now(); Race.save(); $("#judgeIn").value = ""; msg.textContent = ""; $("#judgeForm").hidden = true;
       $("#judgeOk").hidden = false; Race.sfx("win"); Race.confetti(false);
-      setTimeout(function () { RBFly.landed(S); }, 1800);
+      setTimeout(function () { RBFly.approach(S, function () { RBFly.landed(S); }); }, 1200);
     } else { Race.sfx("no"); msg.className = "msg no"; msg.textContent = "That's not the judge code."; }
   });
   function go() {
