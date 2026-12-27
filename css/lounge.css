@@ -56,3 +56,9 @@ button.b:disabled{opacity:.6}
 #stage button.b.send[hidden]{display:none}
 #stage button.b.send:disabled{animation:none;opacity:1;background:#ffd98a}
 @keyframes sendpulse{50%{box-shadow:0 0 0 10px #3ee08f55,0 8px 24px #0008}}
+.where{margin:4px 0 8px;font-weight:800;font-size:16px}
+.pnote{margin:8px 0 0;font-weight:700;min-height:1.3em}
+#stage button.b.go{background:#3ee08f;color:#06281a;font-size:20px;padding:14px 30px;border-radius:30px}
+button.b,#homeBtn{min-height:44px;touch-action:manipulation}
+.match button,#apps button{touch-action:manipulation}
+@media(max-width:620px){#done{flex-wrap:wrap;gap:8px;padding:10px 14px}#done .tick{font-size:28px}#done a,#done button{font-size:13px;padding:10px 12px}.seatback{padding:0 8px 12px}.status{margin:0 -8px 10px;padding:8px 10px;font-size:10px;letter-spacing:.04em}.apphead{flex-wrap:wrap}.apphead h2{font-size:18px}#score{font-size:13px;width:100%}}
