@@ -2,6 +2,10 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.15.0] - 2026-12-27
+### Changed
+- Facilitator hub grouped by moment, with help text, a team list, shared unlock with auto-lock, and Go to shortcuts.
+
 ## [2.14.0] - 2026-12-25
 ### Added
 - Level 3 Stage 4: software development life cycle project tickets.

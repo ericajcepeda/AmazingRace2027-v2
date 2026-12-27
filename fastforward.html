@@ -110,23 +110,30 @@ button.onclick = function () {
       <div class="msg" id="hubMsg"></div>
     </form>
     <div id="hubPanel" hidden>
-      <section><h4>Race day setup</h4>
+      <p class="hub-status" id="hubStatus"></p>
+      <details open><summary>Between teams<span>Tap when a pair leaves</span></summary>
         <div class="hub-grid">
-          <button type="button" id="hubCam">📷 Allow &amp; test camera</button>
-          <a class="hbtn" href="lounge.html?staff=1" target="_blank" rel="noopener">📸 Staff photo booth</a>
-          <a class="hbtn boardlink" href="board.html" target="_blank" rel="noopener">✈ Departures board</a>
+          <button type="button" id="hubNext" class="primary" data-help="Fresh screen. Their result stays on the board">🔁 Next team</button>
+        </div>
+      </details>
+      <details open><summary>A team is stuck<span>Move them forward</span></summary>
+        <div class="hub-grid">
+          <button type="button" id="hubSkip" data-help="Counts the step as solved">⏭ Skip this step</button>
+        </div>
+        <div class="msg" id="hubNote"></div>
+      </details>
+      <details><summary>Before the race<span>Setup crew</span></summary>
+        <div class="hub-grid">
+          <button type="button" id="hubCam" data-help="Do once per computer, before racers arrive">📷 Allow &amp; test camera</button>
+          <a class="hbtn" href="lounge.html?staff=1" target="_blank" rel="noopener" data-help="Take crew photos for the wall">📸 Staff photo booth</a>
         </div>
         <div id="hubCamBox"></div><div class="msg" id="hubCamMsg"></div>
-      </section>
-      <section><h4>Help this team</h4>
-        <div class="hub-grid"><button type="button" id="hubSkip">⏭ Skip current step</button></div>
-      </section>
-      <section><h4>Start over</h4>
+      </details>
+      <details><summary>Fix a problem<span>Use with care</span></summary>
         <div class="hub-grid">
-          <button type="button" id="hubNext">🔁 Next team (keeps the board)</button>
-          <button type="button" id="hubReset" class="warn">♻ Reset this team</button>
+          <button type="button" id="hubReset" class="warn" data-help="Erases their progress and board row">♻ Reset this team</button>
         </div>
-      </section>
+      </details>
     </div>
   </div>
 </div>

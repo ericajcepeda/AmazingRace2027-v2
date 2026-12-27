@@ -80,27 +80,33 @@ main{max-width:none;padding:12px 16px}
       <div class="msg" id="hubMsg"></div>
     </form>
     <div id="hubPanel" hidden>
-      <section><h4>Race day setup</h4>
+      <details open><summary>Teams racing now<span>Mark a team done if the board missed it</span></summary>
+        <div id="roster"></div>
+        <div class="hub-row other"><label for="markTeam">Any team</label> <select id="markTeam"></select> <button type="button" id="markDone">Mark done</button> <button type="button" id="markUndo">Undo</button></div>
+        <div class="msg" id="markMsg"></div>
+      </details>
+      <details open><summary>Photo wall <b id="waiting"></b><span>Tap Show to put a photo up</span></summary>
+        <div id="queue"></div>
+        <div class="hub-row"><label for="pics">Add from this computer</label> <input type="file" id="pics" accept="image/*" multiple></div>
+      </details>
+      <details><summary>Before the race<span>Setup crew</span></summary>
         <div class="hub-grid">
-          <button type="button" id="hubCam">📷 Allow &amp; test camera</button>
-          <a class="hbtn" href="lounge.html?staff=1" target="_blank" rel="noopener">📸 Staff photo booth</a>
-          <button type="button" id="music">🎵 Play music</button>
+          <button type="button" id="hubCam" data-help="Do once per computer, before racers arrive">📷 Allow &amp; test camera</button>
+          <a class="hbtn" href="lounge.html?staff=1" target="_blank" rel="noopener" data-help="Take crew photos for the wall">📸 Staff photo booth</a>
+          <button type="button" id="music" data-help="Keeps playing when the hub is closed">🎵 Play music</button>
         </div>
         <div id="hubCamBox"></div><div class="msg" id="hubCamMsg"></div>
         <div id="player"></div>
-      </section>
-      <section><h4>Teams</h4>
-        <div class="hub-row"><label for="markTeam">Team</label> <select id="markTeam"></select> <button type="button" id="markDone">Mark as done</button> <button type="button" id="markUndo">Undo</button></div>
-        <div class="msg" id="markMsg"></div>
-        <div class="hub-grid"><button type="button" id="clear" class="warn">Clear the board</button></div>
-      </section>
-      <section><h4>Photo wall</h4>
-        <div id="queue"></div>
-        <div class="hub-row"><label for="pics">Add from this computer</label> <input type="file" id="pics" accept="image/*" multiple></div>
-        <div class="hub-grid"><button type="button" id="saveAll">⬇ Save all photos (zip)</button><button type="button" id="recapBtn">🏆 End-of-event recap</button></div>
+      </details>
+      <details><summary>After the event<span>Save first, then clear</span></summary>
+        <div class="hub-grid">
+          <button type="button" id="recapBtn" data-help="Show it on the projector">🏆 End-of-event recap</button>
+          <button type="button" id="saveAll" data-help="1. Do this before clearing">⬇ Save all photos (zip)</button>
+          <button type="button" id="picsOff" data-help="Hides them on this screen">Take photos off the wall</button>
+          <button type="button" id="clear" class="warn" data-help="2. Erases every team and photo">Clear the board</button>
+        </div>
         <div class="msg" id="saveMsg"></div>
-        <div class="hub-grid"><button type="button" id="picsOff">Take all photos off the wall</button></div>
-      </section>
+      </details>
     </div>
   </div>
 </div>
@@ -151,6 +157,20 @@ main{max-width:none;padding:12px 16px}
     down = now; latest = data;
     $("#nIn").textContent = keys.length; $("#nRoute").textContent = keys.length - now.length; $("#nDown").textContent = now.length;
   }
+  /* hub: one line per team, with its own Mark done / Undo */
+  function roster(keys, data) {
+    var box = $("#roster"); box.textContent = keys.length ? "" : "No teams have checked in yet.";
+    keys.slice().sort(function (a, b) { return a - b; }).forEach(function (k) {
+      var t = data[k], rb = t.rb, ff = t.ff, row = document.createElement("div"), who = document.createElement("div"), name = document.createElement("b"), info = document.createElement("small"), b = document.createElement("button");
+      var r = !rb ? "not started" : rb.done ? "finished" : rb.wait ? "waiting for judge" : rb.level >= 6 ? "flight plan" : "Level " + (rb.level || 1) + " of 5";
+      var f = !ff ? "not started" : ff.done ? "finished" : "step " + (ff.step || 0);
+      row.className = "t" + (landed(t) ? " ok" : ""); name.textContent = "Team " + k + (landed(t) ? " · landed ✓" : "");
+      info.textContent = "Roadblock: " + r + " · Fast Forward: " + f;
+      b.type = "button"; b.textContent = t.done ? "Undo" : "Mark done"; b.hidden = !t.done && landed(t);
+      b.onclick = function () { $("#markTeam").value = k; mark(!t.done); };
+      who.appendChild(name); who.appendChild(info); row.appendChild(who); row.appendChild(b); box.appendChild(row);
+    });
+  }
   function draw(data) {
     var keys = Object.keys(data).filter(function (k) { return racing(data[k]); }).sort(function (a, b) { return (data[a].start || 0) - (data[b].start || 0) || a - b; });
     $("#count").textContent = keys.length + " team" + (keys.length === 1 ? "" : "s") + " checked in";
@@ -163,6 +183,7 @@ main{max-width:none;padding:12px 16px}
       c.forEach(function (v, i) { tiles(el.children[i], v, W[i]); });
     });
     arrivals(keys, data);
+    roster(keys, data);
   }
   function live(ok) { $("#conn").textContent = ok ? "● Live" : "● Reconnecting…"; $("#conn").className = ok ? "up" : "lost"; }
   (function clock() { $("#clock").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); setTimeout(clock, 1000); })();
@@ -257,6 +278,9 @@ main{max-width:none;padding:12px 16px}
   }
   function queue() {
     var q = $("#queue"); q.textContent = "";
+    var waiting = Object.keys(sent).filter(function (n) { return okd[n] !== RBU.hn(sent[n]); }).length;
+    $("#waiting").textContent = waiting ? waiting + " waiting" : ""; $("#hubBtn").classList.toggle("alert", !!waiting);
+    if (!Object.keys(sent).length) q.textContent = "No photos sent yet.";
     Object.keys(sent).forEach(function (n) {
       var row = document.createElement("div"), img = new Image(), label = document.createElement("span"), on = okd[n] === RBU.hn(sent[n]);
       var team = n.split("/")[0], kind = n.split("/")[1];

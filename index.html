@@ -270,32 +270,34 @@
     </form>
     <div id="hubPanel" hidden>
       <p class="hub-status" id="hubStatus"></p>
-      <section><h4>Race day setup</h4>
+      <details open><summary>Between teams<span>Tap when a pair leaves</span></summary>
         <div class="hub-grid">
-          <button type="button" id="hubCam">📷 Allow &amp; test camera</button>
-          <a class="hbtn" href="lounge.html?staff=1" target="_blank" rel="noopener">📸 Staff photo booth</a>
-          <a class="hbtn boardlink" href="board.html" target="_blank" rel="noopener">✈ Departures board</a>
+          <button type="button" id="hubNext" class="primary" data-help="Fresh screen. Their result stays on the board">🔁 Next team</button>
         </div>
-        <div id="hubCamBox"></div><div class="msg" id="hubCamMsg"></div>
-      </section>
-      <section><h4>Help this team</h4>
+      </details>
+      <details open><summary>A team is stuck<span>Move them forward</span></summary>
         <div class="hub-row"><label for="hubLevel">Jump to</label>
           <select id="hubLevel"><option value="1">Level 1 · AI</option><option value="2">Level 2 · Data</option><option value="3">Level 3 · Front End</option><option value="4">Level 4 · Back End</option><option value="5">Level 5 · Game Programming</option></select>
           <button type="button" id="hubJump">Go</button></div>
         <div class="hub-grid">
-          <button type="button" id="hubSkip">⏭ Skip current level</button>
-          <button type="button" id="hubFinal">🏁 Final screen</button>
-          <button type="button" id="hubDone">🎉 Show the success screen</button>
+          <button type="button" id="hubSkip" data-help="Counts the level as solved">⏭ Skip this level</button>
+          <button type="button" id="hubFinal" data-help="Go to the flight plan puzzle">🏁 Final screen</button>
         </div>
-      </section>
-      <section><h4>Start over</h4>
+      </details>
+      <details><summary>Before the race<span>Setup crew</span></summary>
         <div class="hub-grid">
-          <button type="button" id="hubNext">🔁 Next team (keeps the board)</button>
-          <button type="button" id="hubReset" class="warn">♻ Reset this team</button>
-          <button type="button" id="hubLock">🔒 Lock hub</button>
+          <button type="button" id="hubCam" data-help="Do once per computer, before racers arrive">📷 Allow &amp; test camera</button>
+          <a class="hbtn" href="lounge.html?staff=1" target="_blank" rel="noopener" data-help="Take crew photos for the wall">📸 Staff photo booth</a>
+        </div>
+        <div id="hubCamBox"></div><div class="msg" id="hubCamMsg"></div>
+      </details>
+      <details><summary>Fix a problem<span>Use with care</span></summary>
+        <div class="hub-grid">
+          <button type="button" id="hubDone" data-help="Skips everything, including the judge">🎉 Show the success screen</button>
+          <button type="button" id="hubReset" class="warn" data-help="Erases their progress and board row">♻ Reset this team</button>
         </div>
         <div class="msg" id="hubNote"></div>
-      </section>
+      </details>
     </div>
   </div>
 </div>
