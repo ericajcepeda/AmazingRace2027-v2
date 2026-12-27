@@ -6,22 +6,23 @@
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/airport.css">
 <style>
 body{background:#0b0d10}
-main{max-width:none;padding:12px 16px}
+main{max-width:none;padding:12px 16px 64px}
+.foot{font-size:clamp(14px,1.3vw,22px);padding-left:44px}
 .split{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;max-width:1300px;margin:0 auto}
-.split.on{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
+.split.on{grid-template-columns:minmax(0,2fr) minmax(0,1fr);max-width:none}
 .board{container-type:inline-size}
 #wall h2{margin:0;background:#4d1979;color:#fff;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;font-size:clamp(13px,1.5vw,22px);padding:10px 16px;border-radius:10px 10px 0 0;text-align:center}
 #wall[hidden]{display:none}
 #grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;height:calc(100vh - 150px);min-height:420px;background:#111316;padding:10px;border-radius:0 0 10px 10px}
 #grid.n1,#grid.n2{grid-template-columns:minmax(0,1fr)}
-#grid figure{margin:0;display:flex;flex-direction:column;min-height:0;background:#fff;border-radius:12px;padding:8px 8px 4px;animation:fadein .7s ease}
+#grid figure{margin:0;display:flex;flex-direction:column;min-height:0;animation:fadein .7s ease}
 #grid img{flex:1;min-height:0;width:100%;object-fit:contain}
-#grid figcaption{color:#22134a;font-weight:800;text-align:center;font-size:clamp(11px,1vw,16px);padding-top:4px}
+#grid figcaption{color:#f4f1e6;font-weight:800;text-align:center;font-size:clamp(11px,1vw,16px);padding-top:4px}
 @media (max-width:900px){.split.on{grid-template-columns:minmax(0,1fr)}#grid{height:80vh}}
 .sign{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#ffcc00;color:#111;padding:10px 18px;border-radius:10px 10px 0 0;font-family:var(--mono)}
 .sign h1{margin:0;font-size:clamp(22px,3.4vw,44px);letter-spacing:.18em;color:#111;background:none;-webkit-text-fill-color:#111}
-.fids{background:#111316;border:6px solid #23272d;border-top:0;border-radius:0 0 10px 10px;padding:10px 14px;overflow-x:auto;font-family:var(--mono);font-size:clamp(7px,1.42cqw,19px);box-shadow:0 18px 40px #0008}
-.frow{display:grid;grid-template-columns:repeat(4,max-content);justify-content:space-between;column-gap:1.2em;padding:3px 0;border-bottom:1px solid #23272d}
+.fids{background:#111316;border:6px solid #23272d;border-top:0;border-radius:0 0 10px 10px;padding:10px 14px;overflow-x:auto;font-family:var(--mono);font-size:clamp(12px,calc((100cqw - 104px) / 39.5),32px);box-shadow:0 18px 40px #0008}
+.frow{display:grid;grid-template-columns:repeat(4,max-content);justify-content:space-between;column-gap:.8em;padding:6px 0;border-bottom:1px solid #23272d}
 .frow.head{color:#ffcc00;letter-spacing:.14em;text-transform:uppercase;font-size:.8em;border-bottom:2px solid #ffcc00}
 .frow span{display:flex;gap:2px}
 .frow i{font-style:normal;font-weight:700;width:1.05em;height:1.6em;display:flex;align-items:center;justify-content:center;color:#f4f1e6;background:linear-gradient(#24272c 49%,#000 50%,#1b1e22 52%);border-radius:2px}
@@ -42,7 +43,7 @@ main{max-width:none;padding:12px 16px}
 @media(max-width:700px){
   .sign{flex-wrap:wrap}.tools{justify-content:flex-start}.tools button{min-height:40px}
   .frow.head{display:none}
-  #rows .frow{grid-template-columns:auto auto;justify-content:space-between;row-gap:4px;padding:8px 0;font-size:9px}
+  #rows .frow{grid-template-columns:auto auto;justify-content:space-between;row-gap:5px;padding:10px 0;font-size:12px}
   #rows .frow span:nth-child(1){grid-area:1/1}#rows .frow span:nth-child(4){grid-area:1/2}#rows .frow span:nth-child(2){grid-area:2/1}#rows .frow span:nth-child(3){grid-area:2/2}
   #rows .frow span{gap:1px}
 }
@@ -67,7 +68,6 @@ main{max-width:none;padding:12px 16px}
   </div>
   <aside id="wall" hidden><h2>See our passengers · #StartHereGetThere</h2><div id="grid"></div></aside>
   </div>
-  <p class="foot" id="scores"></p>
   <p class="foot">Mission Control · <span id="count" hidden></span><span id="nIn">0</span> checked in · <span id="nRoute">0</span> en route · <span id="nDown">0</span> landed</p>
 </main>
 <button id="hubBtn" title="Facilitator hub" aria-label="Facilitator hub">⚙</button>
@@ -116,9 +116,9 @@ main{max-width:none;padding:12px 16px}
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); }, prev = {};
-  var RB = ["Gate", "Lvl 1 · AI", "Lvl 2 · Data", "Lvl 3 · Web", "Lvl 4 · Python", "Lvl 5 · Game", "Flight plan"];
-  var FF = ["Check-in", "Baggage", "Baggage card", "Departures", "Security card", "Tower", "Gate card", "Cleared ✓"];
-  var W = [5, 14, 13, 14], HEAD = ["Flight", "Roadblock", "Fast Forward", "Remarks"];
+  var RB = ["Gate", "Lv1 AI", "Lv2 Data", "Lv3 Web", "Lv4 Python", "Lv5 Game", "Flight plan"];
+  var FF = ["Check-in", "Baggage", "Bag card", "Departures", "Security", "Tower", "Gate card", "Cleared ✓"];
+  var W = [5, 11, 10, 9], HEAD = ["Flight", "Roadblock", "Fast Forward", "Remarks"];
   function tiles(el, text, width) {
     text = String(text).toUpperCase();
     while (el.children.length < width) el.appendChild(document.createElement("i"));
@@ -139,10 +139,10 @@ main{max-width:none;padding:12px 16px}
     var finished = t.rb && (t.rb.done || t.rb.wait);
     var rb = t.rb ? (finished ? "Complete ✓" : RB[t.rb.level] || "Gate") : "—";
     var ff = t.ff ? FF[t.ff.step] : "—";
-    var status = landed(t) ? "Landed" : t.rb && t.rb.wait ? "Awaiting judge" : (t.rb && t.rb.done) || (t.ff && t.ff.done) ? "Holding" : (t.rb && t.rb.level > 1) || (t.ff && t.ff.step > 1) ? "Departed" : "Boarding";
+    var status = landed(t) ? "Landed" : t.rb && t.rb.wait ? "See judge" : (t.rb && t.rb.done) || (t.ff && t.ff.done) ? "Holding" : (t.rb && t.rb.level > 1) || (t.ff && t.ff.step > 1) ? "Departed" : "Boarding";
     return ["RB " + two(n), rb, ff, status];
   }
-  var TONE = { "Awaiting judge": "st-hold", Landed: "st-landed", Holding: "st-hold", Departed: "st-flight", Boarding: "st-board" };
+  var TONE = { "See judge": "st-hold", Landed: "st-landed", Holding: "st-hold", Departed: "st-flight", Boarding: "st-board" };
   /* a slot holding only a staff photo is not a team */
   function racing(t) { return Object.keys(t).some(function (k) { return k !== "staff"; }); }
   /* a new landing lights up its row and chimes; teams already landed when the page opens stay quiet */
@@ -196,10 +196,8 @@ main{max-width:none;padding:12px 16px}
   $("#recapBtn").onclick = function () {
     var teams = Object.keys(latest).filter(function (k) { return racing(latest[k]); }), done = teams.filter(function (k) { return landed(latest[k]); });
     var times = done.map(function (k) { var t = latest[k]; return { k: k, ms: t.rb && t.rb.at && t.start ? t.rb.at - t.start : 0 }; }).filter(function (x) { return x.ms > 0; }).sort(function (a, b) { return a.ms - b.ms; });
-    var flap = teams.filter(function (k) { return +latest[k].flap > 0; }).sort(function (a, b) { return latest[b].flap - latest[a].flap; })[0];
     var s = function (n, w) { return n + " " + w + (n === 1 ? "" : "s"); }, lines = [s(teams.length, "team") + " checked in", s(done.length, "team") + " landed", s(Object.keys(sent).length, "photo") + " sent"];
     times.slice(0, 3).forEach(function (x, i) { lines.push(["🥇", "🥈", "🥉"][i] + " Team " + x.k + " · " + Math.floor(x.ms / 60000) + " min " + two(Math.floor(x.ms / 1000) % 60) + " s"); });
-    if (flap) lines.push("🦇 Top Bat Flap: Team " + flap + " · " + Math.floor(latest[flap].flap));
     var list = $("#recapList"); list.textContent = ""; lines.forEach(function (l) { var p = document.createElement("p"); p.textContent = l; list.appendChild(p); });
     $("#hub").hidden = true; $("#recap").hidden = false;
   };
@@ -272,8 +270,6 @@ main{max-width:none;padding:12px 16px}
     Object.keys(d).forEach(function (n) {
       Object.keys(KINDS).forEach(function (k) { var p = d[n][k]; if (typeof p === "string" && p.length < 900000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p)) sent[n + "/" + k] = p; });
     });
-    var top = Object.keys(d).filter(function (n) { return +d[n].flap > 0; }).sort(function (a, b) { return d[b].flap - d[a].flap; }).slice(0, 3);
-    $("#scores").textContent = top.length ? "🦇 Top Bat Flap scores: " + top.map(function (n) { return "Team " + n + " · " + Math.floor(d[n].flap); }).join("   |   ") : "";
     queue(); showPics();
   }
   function queue() {

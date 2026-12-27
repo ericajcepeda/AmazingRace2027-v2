@@ -2,6 +2,12 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.15.1] - 2026-12-27
+
+- Departures board: larger text, shorter status labels, and the board now takes two thirds of the screen.
+- Photo wall: removed the white border around photos.
+- Departures board and recap: removed the Bat Flap scores.
+
 ## [2.15.0] - 2026-12-27
 ### Changed
 - Facilitator hub grouped by moment, with help text, a team list, shared unlock with auto-lock, and Go to shortcuts.
