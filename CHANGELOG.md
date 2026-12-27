@@ -2,6 +2,10 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.15.2] - 2026-12-27
+
+- Photo wall: heading now reads "Meet our passengers"; removed the labels under photos.
+
 ## [2.15.1] - 2026-12-27
 
 - Departures board: larger text, shorter status labels, and the board now takes two thirds of the screen.
