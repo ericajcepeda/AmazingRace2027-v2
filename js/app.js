@@ -345,7 +345,6 @@
         sfx("no"); msg.className = "msg no"; msg.textContent = "Wrong code."; if (++hubFails >= 5) { hubLockedUntil = Date.now() + 60000; hubFails = 0; }
       }
     });
-    $("#hubLock").addEventListener("click", function () { try { sessionStorage.removeItem("rb_hub"); } catch (e) {} render(); });
     $("#hubJump").addEventListener("click", function () {
       var n = +$("#hubLevel").value; hubEnsureStarted();
       S.solved = [0, 0, 0, 0, 0].map(function (_, i) { return i < n - 1 ? 1 : 0; }); S.unlocked = n; S.finale = false; save(); hubReload("level" + n);
@@ -393,6 +392,8 @@
     $("#splash").addEventListener("click", function () { ctx(); sfx("board"); $("#splash").hidden = true; $("#boarded").hidden = false; document.body.classList.remove("splashing"); });
     if (!S.started) document.body.classList.add("splashing");
     if (S.started) { $("#splash").hidden = true; $("#boarded").hidden = false; }
+    /* facilitator "Main page" shortcut: show the opening screen again without erasing anything */
+    if (q.get("home") === "1") { $("#splash").hidden = false; $("#boarded").hidden = true; document.body.classList.add("splashing"); history.replaceState(null, "", location.pathname); }
     function gateBegin() { $("#beginBtn").disabled = !sel.value; }
     $("#teamSel").addEventListener("change", gateBegin);
     $("#beginBtn").addEventListener("click", function () {
