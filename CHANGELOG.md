@@ -2,6 +2,10 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.16.0] - 2026-12-27
+
+- Photo booth (students and staff): choose the text color and border color.
+
 ## [2.15.2] - 2026-12-27
 
 - Photo wall: heading now reads "Meet our passengers"; removed the labels under photos.
