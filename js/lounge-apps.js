@@ -15,19 +15,23 @@
   ];
   /* drop an official logo file in img/ and its border uses it; until then the name is written out */
   BORDERS.forEach(function (b) { if (!b.logo) return; var i = new Image(); i.onload = function () { b.img = i; }; i.src = b.logo; });
-  function compose(shots, b, stickers) {
+  var TEXT = [["White", "#ffffff"], ["Black", "#111111"], ["Yellow", "#ffd23f"], ["Mint", "#7ef0d0"], ["Pink", "#ff9fd0"], ["Purple", "#4d1979"]];
+  var FRAME = [["Purple", "#4d1979"], ["Blue", "#1c5fb8"], ["Green", "#12804a"], ["Red", "#b8262e"], ["Pink", "#d6468c"], ["Orange", "#d97706"], ["Black", "#111111"], ["White", "#ffffff"]];
+  /* ink and frame are the colors picked in the booth; empty means the border's own */
+  function compose(shots, b, stickers, ink, frame) {
+    var pale = frame === "#ffffff", edge = pale ? "#4d1979" : "#fff";
     /* four cells the same shape as the photos, so nothing is cropped */
     var f = shots[0], wide = f.width >= f.height, cw = wide ? 745 : Math.round(900 * f.width / f.height), ch = wide ? Math.round(745 * f.height / f.width) : 900;
     var W = Math.max(cw * 2 + 110, 1300), H = ch * 2 + 320, mid = W / 2;
     var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
-    var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, b.a); g.addColorStop(1, b.b); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, frame || b.a); g.addColorStop(1, frame || b.b); x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.globalAlpha = .16; for (var i = 0; i < 8 * (Math.ceil(H / 290) + 1); i++) P.sticker(x, b.motif, (i % 8) * 220 + (Math.floor(i / 8) % 2) * 110, Math.floor(i / 8) * 290 + 20, 70, (i % 3 - 1) * .3); x.globalAlpha = 1;
     shots.forEach(function (s, i) {
       var l = i % 2 ? mid + 10 : mid - 10 - cw, t = 165 + Math.floor(i / 2) * (ch + 20);
-      P.cover(x, s, l, t, cw, ch, 22); x.strokeStyle = "#fff"; x.lineWidth = 8; P.round(x, l, t, cw, ch, 22); x.stroke();
+      P.cover(x, s, l, t, cw, ch, 22); x.strokeStyle = edge; x.lineWidth = 8; P.round(x, l, t, cw, ch, 22); x.stroke();
     });
-    x.strokeStyle = b.line; x.lineWidth = 12; P.round(x, 18, 18, W - 36, H - 36, 34); x.stroke();
-    x.fillStyle = "#fff";
+    x.strokeStyle = frame ? edge : b.line; x.lineWidth = 12; P.round(x, 18, 18, W - 36, H - 36, 34); x.stroke();
+    x.fillStyle = ink || (pale ? "#22134a" : "#fff");
     if (b.img) { var k = Math.min(900 / b.img.width, 110 / b.img.height); x.drawImage(b.img, mid - b.img.width * k / 2, 90 - b.img.height * k / 2, b.img.width * k, b.img.height * k); }
     else P.fit(x, b.title, mid, 120, 84, W - 360);
     P.fit(x, "#StartHereGetThere  ·  The Amazing Race: Riverbat Edition 2027", mid, H - 60, 44, W - 160);
@@ -36,22 +40,30 @@
     return c;
   }
   function booth() {
-    var alive = true, stream = null, shots = [], border = BORDERS[0], stickers = [], held = null, out = null;
+    var alive = true, stream = null, shots = [], border = BORDERS[0], stickers = [], held = null, out = null, ink = "", frame = "";
     var wrap = document.createElement("div"); wrap.className = "camwrap"; stage.appendChild(wrap);
     var v = document.createElement("video"); v.className = "cam"; v.autoplay = v.playsInline = v.muted = true; wrap.appendChild(v);
     var count = document.createElement("b"); count.hidden = true; wrap.appendChild(count);
     var view = document.createElement("canvas"); view.className = "booth"; view.hidden = true; stage.appendChild(view);
-    var shoot = row(), borders = row(), extras = row(), actions = row(); borders.hidden = extras.hidden = actions.hidden = true;
-    function draw() { out = compose(shots, border, stickers); view.width = out.width; view.height = out.height; view.getContext("2d").drawImage(out, 0, 0); send.disabled = false; send.textContent = "📤 SEND TO FACILITATOR"; }
+    var shoot = row(), borders = row(), inks = row(), frames = row(), extras = row(), actions = row(); borders.hidden = inks.hidden = frames.hidden = extras.hidden = actions.hidden = true;
+    inks.className = frames.className = "row swatches";
+    function draw() { out = compose(shots, border, stickers, ink, frame); view.width = out.width; view.height = out.height; view.getContext("2d").drawImage(out, 0, 0); send.disabled = false; send.textContent = "📤 SEND TO FACILITATOR"; }
     var snap = button("📸 Start (4 photos)", function () {
       if (!v.videoWidth) return; snap.disabled = true; shots = [];
       (function next() {
-        if (!alive) return; if (shots.length === 4) { wrap.hidden = shoot.hidden = true; view.hidden = borders.hidden = extras.hidden = actions.hidden = false; $("#how").textContent = "Pick a border and add stickers. Then tap SEND TO FACILITATOR."; return draw(); }
+        if (!alive) return; if (shots.length === 4) { wrap.hidden = shoot.hidden = true; view.hidden = borders.hidden = inks.hidden = frames.hidden = extras.hidden = actions.hidden = false; $("#how").textContent = "Pick a border and colors, then add stickers. Then tap SEND TO FACILITATOR."; return draw(); }
         $("#how").textContent = "Photo " + (shots.length + 1) + " of 4. Strike a pose!";
         P.countdown(count, 3).then(function () { if (!alive) return; shots.push(P.grab(v)); next(); });
       })();
     }); shoot.appendChild(snap);
-    BORDERS.forEach(function (b, i) { var el = button(b.name, function () { border = b; Array.prototype.forEach.call(borders.children, function (n) { n.classList.remove("on"); }); el.classList.add("on"); draw(); }); if (!i) el.classList.add("on"); borders.appendChild(el); });
+    BORDERS.forEach(function (b, i) { var el = button(b.name, function () { border = b; frame = ""; mark(frames, null); Array.prototype.forEach.call(borders.children, function (n) { n.classList.remove("on"); }); el.classList.add("on"); draw(); }); if (!i) el.classList.add("on"); borders.appendChild(el); });
+    function mark(box, on) { Array.prototype.forEach.call(box.querySelectorAll("button"), function (n) { n.classList.toggle("on", n === on); n.setAttribute("aria-pressed", n === on); }); }
+    function swatches(box, label, list, pick) {
+      var t = document.createElement("span"); t.textContent = label; box.appendChild(t);
+      list.forEach(function (c) { var el = button("", function () { pick(c[1]); mark(box, el); draw(); }); el.className = "swatch"; el.style.background = c[1]; el.title = c[0]; el.setAttribute("aria-label", label + ": " + c[0]); box.appendChild(el); });
+    }
+    swatches(inks, "Text color", TEXT, function (c) { ink = c; });
+    swatches(frames, "Border color", FRAME, function (c) { frame = c; });
     [["heart", "💜 Heart"], ["bat", "🦇 Bat"], ["plane", "✈ Plane"]].forEach(function (s) { extras.appendChild(button("+ " + s[1], function () { if (stickers.length >= 12) return; var n = stickers.length; stickers.push({ k: s[0], x: view.width * (.3 + (n % 4) * .13), y: view.height * (.45 + (n % 3) * .08), r: (n % 3 - 1) * .2 }); draw(); })); });
     extras.appendChild(button("Undo sticker", function () { stickers.pop(); draw(); }));
     function at(e) { var r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) * view.width / r.width, y: (e.clientY - r.top) * view.height / r.height }; }
@@ -64,7 +76,7 @@
       (L.staff ? RBSync.staffPhoto(P.forBoard(out)) : RBSync.photo(S.team, P.forBoard(out), "booth")).then(function () { send.textContent = "✓ SENT! A facilitator will put it up."; $("#how").textContent = "Sent! Your photo is waiting for a facilitator."; }, function () { send.disabled = false; send.textContent = "Couldn't send. Try again"; });
     });
     actions.className = "row sendbar"; stage.insertBefore(actions, view); send.className = "b send"; send.hidden = !canSend; actions.appendChild(send);
-    actions.appendChild(button("↺ Retake", function () { stickers = []; view.hidden = borders.hidden = extras.hidden = actions.hidden = true; wrap.hidden = shoot.hidden = false; snap.disabled = false; }));
+    actions.appendChild(button("↺ Retake", function () { stickers = []; view.hidden = borders.hidden = inks.hidden = frames.hidden = extras.hidden = actions.hidden = true; wrap.hidden = shoot.hidden = false; snap.disabled = false; }));
     function no() { $("#how").textContent = "The camera isn't available on this computer. Try another app."; snap.hidden = true; wrap.hidden = true; }
     P.camera(v).then(function (s) { if (!alive) return P.stop(s); stream = s; }, no);
     return function () { alive = false; P.stop(stream); };
