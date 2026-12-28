@@ -2,6 +2,10 @@
 
 All notable changes to The Amazing Race: Riverbat Edition. Newest first.
 
+## [2.17.0] - 2026-12-27
+
+- Roadblock, Fast Forward and seatback screens: full screen on the first tap, with a corner button to turn it back on.
+
 ## [2.16.0] - 2026-12-27
 
 - Photo booth (students and staff): choose the text color and border color.
